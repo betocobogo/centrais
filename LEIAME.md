@@ -7,7 +7,7 @@ Tudo o que um faz aparece na hora para o outro.
 - `index.html`: página inicial do site (não lista os clientes).
 - `config.js`: onde vão as duas chaves do Supabase.
 - `supabase-adapter.js`: liga as centrais ao Supabase. Não precisa mexer.
-- `hype-studio-2026-10/`: a central da Hype Studio (página, artes do planejamento em `img/` e arquivos enviados pela página em `up/`).
+- `hype-studio/` e `std45/`: as centrais (uma pasta por cliente, sem mês no endereço; a página abre no mês do post mais recente). `hype-studio` (página, artes do planejamento em `img/` e arquivos enviados pela página em `up/`).
 - `supabase/1-estrutura.sql` e `supabase/2-dados-hype-studio.sql`: scripts do banco.
 
 ## 1. Supabase (uma vez)
@@ -28,7 +28,7 @@ No Supabase, **Authentication → URL Configuration**:
 - **Redirect URLs** → **Add URL**: `https://SEU-USUARIO.github.io/centrais/**`
 
 ## 4. Pronto
-- Link da central para o cliente: `https://SEU-USUARIO.github.io/centrais/hype-studio-2026-10/`
+- Link da central para o cliente: `https://SEU-USUARIO.github.io/centrais/hype-studio/`
 - Equipe: clique em **Entrar (equipe)**, digite o e-mail, abra o link que chega no e-mail **no mesmo navegador**.
 - Teste: abra o link numa janela anônima (como cliente) e em outra janela com login (como equipe).
 
