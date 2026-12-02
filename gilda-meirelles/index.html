@@ -333,24 +333,31 @@ main{padding-block:6px 56px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* ===== tema claro e minimalista ===== */
+/* ===== tema claro e minimalista — paleta Cobogó: 000000 · 205EC9 · 32744A · D14D45 · E8E5E1 · EA9742 ===== */
 :root{
-  --bg:#FFFFFF; --surface:#FFFFFF; --sunken:#F6F6F4; --ink:#1C1C1C; --muted:#767676; --faint:#ABABAB;
-  --line:#EEEEEC; --line-strong:#E2E2DF; --accent:#1C1C1C; --accent-soft:#F3F3F1;
-  --ok:#3E7B59; --ok-soft:#EEF5F0; --warn:#B26A2C; --warn-soft:#FBF3EB; --pend:#8E8E8E; --pend-soft:#F4F4F2;
-  --flag:#9C7C30; --flag-soft:#FBF8EF; --today:#1C1C1C; --overlay:rgba(28,28,28,.28);
+  --black:#000000; --blue:#205EC9; --green:#32744A; --red:#D14D45; --sand:#E8E5E1; --orange:#EA9742;
+  --bg:#FFFFFF; --surface:#FFFFFF; --sunken:color-mix(in srgb,var(--sand) 45%,#fff); --ink:var(--black);
+  --muted:color-mix(in srgb,var(--black) 55%,#fff); --faint:color-mix(in srgb,var(--black) 35%,#fff);
+  --line:var(--sand); --line-strong:color-mix(in srgb,var(--sand) 80%,var(--black) 12%);
+  --accent:var(--blue); --accent-soft:color-mix(in srgb,var(--blue) 9%,#fff);
+  --ok:var(--green); --ok-soft:color-mix(in srgb,var(--green) 10%,#fff);
+  --warn:var(--red); --warn-soft:color-mix(in srgb,var(--red) 9%,#fff);
+  --pend:color-mix(in srgb,var(--black) 50%,#fff); --pend-soft:var(--sunken);
+  --flag:var(--orange); --flag-soft:color-mix(in srgb,var(--orange) 10%,#fff);
+  --today:var(--black); --overlay:rgba(0,0,0,.28);
   --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05); color-scheme:light;
 }
 body{letter-spacing:-.003em}
 .top{background:var(--bg)}
 .top .wrap{padding-block:22px 20px}
-.avatar{box-shadow:0 0 0 1px var(--line-strong)}
+.avatar{box-shadow:0 0 0 1px var(--line)}
 .client h1{font-weight:500;font-size:20px}
-.btn{border-color:var(--line-strong);border-radius:999px;padding:7px 14px;font-weight:500}
+.btn{border-color:var(--line);border-radius:999px;padding:7px 14px;font-weight:500}
 .btn:hover{background:var(--sunken)}
-.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn.primary:hover{filter:none;background:#000}
-.namebox{border-radius:999px;border-color:var(--line-strong);padding-left:14px}
+.btn.primary{background:var(--black);border-color:var(--black);color:#fff}
+.btn.primary:hover{filter:none;background:var(--blue);border-color:var(--blue)}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.namebox{border-radius:999px;border-color:var(--line);padding-left:14px}
 .menu{border-color:var(--line);border-radius:12px}
 .tabs,.seg{background:transparent;padding:0;gap:4px}
 .tabs button,.seg button{border-radius:999px}
@@ -359,39 +366,46 @@ body{letter-spacing:-.003em}
 .chip:hover{background:var(--sunken)}
 .chip[aria-pressed="true"]{border-color:transparent;background:var(--sunken);color:var(--ink);font-weight:500}
 .chip[aria-pressed="true"] b{opacity:1;color:var(--muted)}
-.internal,.intflags{border-color:var(--line);background:var(--flag-soft)}
+.dot.warn{background:var(--red)}
+.internal,.intflags{border-color:color-mix(in srgb,var(--orange) 45%,#fff);background:var(--flag-soft)}
+.internal summary .tag{color:color-mix(in srgb,var(--orange) 70%,var(--black))}
+.card .flag,.pill.flag{background:var(--orange);color:var(--black)}
 .notice{border-color:var(--line)}
+.notice.local{border-color:color-mix(in srgb,var(--orange) 45%,#fff);background:var(--flag-soft)}
 .cal-title{font-weight:500}
 .cal{border-color:var(--line);border-radius:10px}
 .cal-head div{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
 .day{border-color:var(--line)}
-.day.out{background:#FBFBFA}
-.day.today .dnum{background:var(--ink);color:#fff;font-weight:500}
+.day.out{background:color-mix(in srgb,var(--sand) 18%,#fff)}
+.day.today .dnum{background:var(--black);color:#fff;font-weight:500}
 .dhead .hol{background:transparent;color:var(--faint);padding:0}
 .card{border-color:var(--line);border-radius:7px;box-shadow:none}
 .card:hover{border-color:var(--line-strong);box-shadow:var(--shadow)}
 .card .st{font-weight:500}
+.pill.ok{background:var(--green);color:#fff} .pill.warn{background:var(--red);color:#fff}
 .feed{border-color:var(--line);border-radius:12px}
-.ig-head .avatar{box-shadow:0 0 0 1px var(--line-strong)}
+.ig-head .avatar{box-shadow:0 0 0 1px var(--line)}
 .sheet{border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.14)}
 .art{background:var(--sunken)}
 .stage img{background:transparent}
 .stage .noart{color:var(--muted)}
 .navb{box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.dots i{background:rgba(0,0,0,.14)} .dots i.on{background:var(--ink)}
+.dots i{background:rgba(0,0,0,.14)} .dots i.on{background:var(--black)}
 .strip button{opacity:.55}
-.strip button[aria-current="true"]{border-color:var(--ink)}
+.strip button[aria-current="true"]{border-color:var(--black)}
 .side-head,.side-foot{border-color:var(--line)}
 .caption-box{border-color:transparent;background:var(--sunken)}
-.caption .at{color:var(--ink);font-weight:500}
-.decide button{border-width:1px;border-color:var(--line-strong);border-radius:999px;font-weight:500}
-.compose textarea,.capedit textarea{border-color:var(--line-strong);border-radius:12px}
-.addbtn{border-style:solid;border-color:var(--line-strong);border-radius:999px;color:var(--ink);font-weight:500}
+.caption .at{color:var(--blue)}
+.decide button{border-width:1px;border-color:var(--line);border-radius:999px;font-weight:500}
+.compose textarea,.capedit textarea{border-color:var(--line);border-radius:12px}
+.compose.ajuste textarea{border-color:var(--red);box-shadow:0 0 0 3px var(--warn-soft)}
+.addbtn{border-style:solid;border-color:var(--line);border-radius:999px;color:var(--ink);font-weight:500}
 .addbtn:hover{background:var(--sunken);border-color:var(--line-strong)}
 .dayadd:hover{background:var(--sunken);color:var(--ink)}
-.manual,.edtag{background:var(--sunken);color:var(--muted);font-weight:500}
+.manual,.edtag{background:var(--accent-soft);color:var(--blue);font-weight:500}
+.fmt label:has(input:checked){border-color:var(--black);background:var(--sunken);color:var(--ink)}
 .dlg .box{border-radius:14px}
-.toast{background:var(--ink);color:#fff}
+.toast{background:var(--black);color:#fff}
 </style>
 
 <header class="top">
