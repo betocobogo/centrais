@@ -203,7 +203,7 @@ main{padding-block:6px 56px}
 .meta{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:13px;align-items:center}
 .meta dt{color:var(--muted)}
 .meta dd{margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
-.meta input[type=date]{border:1px solid var(--line-strong);border-radius:6px;padding:3px 6px;background:var(--surface);font-size:13px}
+.meta input[type=date],.meta input[type=time]{border:1px solid var(--line-strong);border-radius:6px;padding:3px 6px;background:var(--surface);font-size:13px}
 .meta .muted{color:var(--faint)}
 .status-badge{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px}
 .caption-box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
@@ -570,7 +570,7 @@ body{letter-spacing:-.003em}
       <div class="side-body">
         <dl class="meta">
           <dt>Data</dt><dd><input type="date" id="d-date" min="2026-01-01" max="2027-12-31"><span id="d-wd" class="muted"></span></dd>
-          <dt>Horário</dt><dd id="d-time"></dd>
+          <dt>Horário</dt><dd><input type="time" id="d-timein" hidden aria-label="Horário da publicação"><span id="d-time"></span></dd>
           <dt>Formato</dt><dd id="d-format"></dd>
           <dt>Status</dt><dd id="d-status"></dd>
         </dl>
@@ -744,7 +744,14 @@ function applyMedia(p){
   const format = p.formatOrig==="Reel" ? "Reel" : (imgs.length>1 ? "Carrossel" : "Imagem");
   return {...p, imgs, vids, format, mediaEdited:true};
 }
-function allPosts(){ return BASE.map(p=>applyMedia(applyCap(p))).concat(Object.values(S.shared.custom||{}).filter(c=>c&&c.id&&/^\d{4}-\d{2}-\d{2}$/.test(c.date||"")).map(toPost)); }
+/* horário ajustado pela equipe fica no documento do post (coleção "posts", campo time); o do planejamento continua em timeOrig */
+function applyTime(p){
+  const a=S.shared.posts[p.id], b=S.local.posts[p.id];
+  const pick=(a&&b)?((b.updatedAt||"")>(a.updatedAt||"")?b:a):(b||a);
+  const has=!p.custom && pick && Object.prototype.hasOwnProperty.call(pick,"time");
+  return {...p, timeOrig:p.time||null, time: has ? (/^\d{2}:\d{2}$/.test(pick.time||"")?pick.time:null) : (p.time||null)};
+}
+function allPosts(){ return BASE.map(p=>applyTime(applyMedia(applyCap(p)))).concat(Object.values(S.shared.custom||{}).filter(c=>c&&c.id&&/^\d{4}-\d{2}-\d{2}$/.test(c.date||"")).map(toPost).map(applyTime)); }
 function findPost(id){ return allPosts().find(p=>p.id===id); }
 function coverHTML(p, attrs){ const s=p.imgs[0]; if (!s) return ""; return isVid(p,s) ? `<video src="${s}#t=0.1" muted playsinline preload="metadata" ${attrs||""}></video>` : `<img src="${s}" alt="" loading="lazy" ${attrs||""}>`; }
 function slidesOf(p){ const sl=p.imgs.map(src=>({type:isVid(p,src)?"video":"img",src})); if (p.video) sl.push({type:"video",src:p.video}); return sl.length?sl:[{type:"none"}]; }
@@ -978,7 +985,11 @@ function renderDetail(fresh){
   const di=$("#d-date"); if (document.activeElement!==di) di.value=st.date;
   di.disabled = false;
   $("#d-wd").textContent = WD[parse(st.date).getDay()] + (st.date!==p.date?` · data original ${fmtDate(p.date)}`:"");
-  $("#d-time").innerHTML = p.time ? esc(p.time) : `<span class="muted">Não informado no planejamento</span>`;
+  const canT = !!S.canEditText, ti=$("#d-timein");
+  ti.hidden = !canT;
+  if (canT && document.activeElement!==ti) ti.value = p.time||"";
+  if (canT) $("#d-time").innerHTML = (!p.custom && (p.time||null)!==(p.timeOrig||null)) ? ` <span class="muted">· original ${p.timeOrig?esc(p.timeOrig):"não informado"}</span>` : (p.time ? "" : ` <span class="muted">· não informado</span>`);
+  else $("#d-time").innerHTML = p.time ? esc(p.time) : `<span class="muted">Não informado no planejamento</span>`;
   $("#d-format").textContent = p.format==="Reel" ? "Reel (capa e vídeo aprovados juntos)" : p.format==="Imagem" ? "Imagem única no feed" : "Carrossel no feed";
   renderOwnerTools(p);
   const s=STATUS[st.status];
@@ -1028,6 +1039,7 @@ function renderDetail(fresh){
   $("#d-histlist").innerHTML = hist.length ? hist.map(e=>{
     const a=authorOf(e);
     if (e.kind==="status") return `<li>${fmtStamp(e.at)} · ${esc(a)} · ${STATUS[e.from]?.label||"—"} → <b>${STATUS[e.to]?.label||e.to}</b></li>`;
+    if (e.kind==="time") return `<li>${fmtStamp(e.at)} · ${esc(a)} · horário ${e.from?esc(e.from):"não informado"} → <b>${e.to?esc(e.to):"não informado"}</b></li>`;
     if (e.kind==="date") return `<li>${fmtStamp(e.at)} · ${esc(a)} · data ${fmtDate(e.from)} → <b>${fmtDate(e.to)}</b></li>`;
     if (e.kind==="import") return `<li>${fmtStamp(e.at)} · revisão importada</li>`;
     if (e.kind==="created") return `<li>${fmtStamp(e.at)} · ${esc(a)} · post adicionado</li>`;
@@ -1248,6 +1260,7 @@ async function importData(raw){
     if ((ps.updatedAt||"") <= (cur.updatedAt||"")) continue;
     const next={status:["pend","ok","warn"].includes(ps.status)?ps.status:"pend", date:/^\d{4}-\d{2}-\d{2}$/.test(ps.date)?ps.date:cur.date,
       statusAt:ps.statusAt||null, statusUid:ps.statusUid||null, statusName:ps.statusName?String(ps.statusName).slice(0,80):null, updatedAt:ps.updatedAt};
+    if (Object.prototype.hasOwnProperty.call(ps,"time")) next.time=/^\d{2}:\d{2}$/.test(ps.time||"")?ps.time:null;
     if (S.mode==="live" && S.canWrite){ try{ await DB.collection("posts").doc(id).set(next); S.shared.posts[id]=next; nPost++; continue; }catch(err){ fallbackLocal(err); } }
     S.local.posts[id]=next; nPost++;
   }
@@ -1386,6 +1399,7 @@ function bind(){
     toast(aj?"Pedido de ajuste registrado.":"Comentário enviado.");
   };
   $("#d-date").addEventListener("change",async e=>{ const v=e.target.value; if(/^\d{4}-\d{2}-\d{2}$/.test(v)) await moveDate(S.openId,v); });
+  $("#d-timein").addEventListener("change",async e=>{ await setTime(S.openId, e.target.value); });
   // nome
   $("#who").value = ls.get(PLAN.key+":name") || "";
   $("#who").addEventListener("change",()=>ls.set(PLAN.key+":name",myName()));
@@ -1602,6 +1616,22 @@ function bindForm(){
     if (b.dataset.ot==="cancel"){ box.dataset.confirm=""; renderOwnerTools(findPost(S.openId)); }
     if (b.dataset.ot==="remove"){ box.dataset.confirm=""; removeCustom(S.openId); }
   });
+}
+async function setTime(id, to){
+  to = /^\d{2}:\d{2}$/.test(to||"") ? to : null;
+  const p=findPost(id); if (!p || !S.canEditText) return;
+  const from=p.time||null; if (from===to) return;
+  if (p.custom){
+    const c=S.shared.custom[id]; if (!c) return;
+    const next=sanitizeCustom({...c, time:to, updatedAt:new Date().toISOString()});
+    S.shared.custom[id]=next; renderAll();
+    try { await DB.collection("custom").doc(id).set(next); markChanged(); }
+    catch(err){ S.shared.custom[id]=c; renderAll(); toast("Não foi possível salvar o horário."); return; }
+  } else {
+    await writePost(id,{time:to});
+  }
+  await addEvent({post:id, kind:"time", from, to});
+  toast(to ? `Horário ajustado para ${to}.` : "Horário removido.");
 }
 async function moveDate(id, to){
   const from=postState(id).date; if (from===to) return;
