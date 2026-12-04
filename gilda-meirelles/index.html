@@ -407,6 +407,18 @@ body{letter-spacing:-.003em}
 .dlg .box{border-radius:14px}
 .toast{background:var(--black);color:#fff}
 
+/* ===== ocultar post para o cliente (só a equipe vê o controle) ===== */
+.card.is-hidden,.tile.is-hidden{opacity:.45}
+.card.is-hidden:hover,.tile.is-hidden:hover{opacity:.8}
+.card .hid{display:inline-flex;color:var(--muted)} .card .hid svg{width:13px;height:13px}
+.tile .pill.hidp{display:inline-flex;align-items:center;gap:4px} .tile .pill.hidp svg{width:12px;height:12px}
+.vis-toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:500}
+.vis-toggle input{appearance:none;-webkit-appearance:none;width:30px;height:18px;border-radius:999px;background:var(--line-strong);position:relative;margin:0;cursor:pointer;transition:background .15s;flex:none}
+.vis-toggle input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.vis-toggle input:checked{background:var(--ok)} .vis-toggle input:checked::after{left:14px}
+.vis-toggle input:disabled{opacity:.5;cursor:default}
+.vis-toggle .off{color:var(--muted)}
+
 /* ===== versão escura (automática quando o aparelho está no modo escuro) — mesma paleta ===== */
 @media (prefers-color-scheme:dark){
   :root{
@@ -573,6 +585,7 @@ body{letter-spacing:-.003em}
           <dt>Horário</dt><dd><input type="time" id="d-timein" hidden aria-label="Horário da publicação"><span id="d-time"></span></dd>
           <dt>Formato</dt><dd id="d-format"></dd>
           <dt>Status</dt><dd id="d-status"></dd>
+          <dt id="d-vis-dt" hidden>Cliente</dt><dd id="d-vis" hidden></dd>
         </dl>
         <div id="d-owner" hidden></div>
         <div class="imgtools" id="d-imgtools" hidden>
@@ -751,7 +764,23 @@ function applyTime(p){
   const has=!p.custom && pick && Object.prototype.hasOwnProperty.call(pick,"time");
   return {...p, timeOrig:p.time||null, time: has ? (/^\d{2}:\d{2}$/.test(pick.time||"")?pick.time:null) : (p.time||null)};
 }
-function allPosts(){ return BASE.map(p=>applyTime(applyMedia(applyCap(p)))).concat(Object.values(S.shared.custom||{}).filter(c=>c&&c.id&&/^\d{4}-\d{2}-\d{2}$/.test(c.date||"")).map(toPost).map(applyTime)); }
+function allPostsAll(){ return BASE.map(p=>applyTime(applyMedia(applyCap(p)))).concat(Object.values(S.shared.custom||{}).filter(c=>c&&c.id&&/^\d{4}-\d{2}-\d{2}$/.test(c.date||"")).map(toPost).map(applyTime)); }
+/* posts ocultos para o cliente (coleção "hidden"; só a equipe grava) */
+function isHidden(id){ const h=((S.shared&&S.shared.hidden)||{})[id]; return !!(h&&h.hidden); }
+function allPosts(){
+  const l=allPostsAll();
+  if (S.isOwner) return l.map(p=>Object.assign(p,{hidden:isHidden(p.id)}));
+  if (!S.hidLoaded && S.mode!=="local") return [];   // até saber o que está oculto, não mostra nada ao cliente
+  return l.filter(p=>!isHidden(p.id));
+}
+async function setHidden(id, hide){
+  if (!S.isOwner || !DB) return;
+  try {
+    if (hide){ const d={hidden:true, at:new Date().toISOString(), uid:(S.me&&S.me.id)||null}; await DB.collection("hidden").doc(id).set(d); S.shared.hidden[id]=d; toast("Post oculto: o cliente não vê este post."); }
+    else { await DB.collection("hidden").doc(id).delete(); delete S.shared.hidden[id]; toast("Post visível para o cliente."); }
+  } catch(err){ toast("Não foi possível alterar agora. Tente de novo."); }
+  renderAll();
+}
 function findPost(id){ return allPosts().find(p=>p.id===id); }
 function coverHTML(p, attrs){ const s=p.imgs[0]; if (!s) return ""; return isVid(p,s) ? `<video src="${s}#t=0.1" muted playsinline preload="metadata" ${attrs||""}></video>` : `<img src="${s}" alt="" loading="lazy" ${attrs||""}>`; }
 function slidesOf(p){ const sl=p.imgs.map(src=>({type:isVid(p,src)?"video":"img",src})); if (p.video) sl.push({type:"video",src:p.video}); return sl.length?sl:[{type:"none"}]; }
@@ -810,7 +839,7 @@ const ls = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ re
 /* ================= estado ================= */
 // shared: o que veio do banco compartilhado. local: ações deste navegador ainda não gravadas no compartilhado.
 const S = {
-  shared:{posts:{}, events:{}, custom:{}, captions:{}, media:{}, resolved:{}}, canEditText:false, capEdit:null, imgEdit:null,
+  shared:{posts:{}, events:{}, custom:{}, captions:{}, media:{}, resolved:{}, hidden:{}}, canEditText:false, capEdit:null, imgEdit:null,
   local: ls.get(PLAN.key+":pending") || {posts:{}, events:{}},
   mode:"connecting",   // connecting | live | local
   canWrite:false, isOwner:false, canAdd:false, me:{id:null}, profiles:{},
@@ -936,9 +965,9 @@ function renderCal(){
 function cardHTML(p){
   const st=STATUS[p.st.status], nc=eventsFor(p.id).filter(e=>e.kind==="comment").length;
   const flags = S.isOwner && openFlagsOf(p).length ?`<span class="flag" title="Pendência interna">!</span>` : "";
-  return `<div class="card" role="button" tabindex="0" draggable="true" data-id="${p.id}" aria-label="Post ${p.ord}, ${esc(p.title)}, ${st.label}">
+  return `<div class="card${p.hidden?" is-hidden":""}" role="button" tabindex="0" draggable="true" data-id="${p.id}" aria-label="Post ${p.ord}, ${esc(p.title)}, ${st.label}${p.hidden?", oculto para o cliente":""}">
     ${flags}
-    <div class="row1">${IG}<span class="ord">#${p.ord}</span>${p.time?`<span class="time">${esc(p.time)}</span>`:""}${nc?`<span class="cm">${CM}${nc}</span>`:""}<span class="st ${st.cls}">${st.label}</span></div>
+    <div class="row1">${IG}<span class="ord">#${p.ord}</span>${p.time?`<span class="time">${esc(p.time)}</span>`:""}${nc?`<span class="cm">${CM}${nc}</span>`:""}${p.hidden?`<span class="hid" title="Oculto para o cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c5 0 9 4.5 10 7a13.2 13.2 0 0 1-3.2 4.3"/><path d="M6.6 6.6A13.4 13.4 0 0 0 2 12c1 2.5 5 7 10 7a10.6 10.6 0 0 0 5.4-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>`:""}<span class="st ${st.cls}">${st.label}</span></div>
     <div class="row2">${p.imgs[0]?coverHTML(p,'draggable="false"'):`<span class="ph" style="width:38px;height:38px;border-radius:5px;flex:none">—</span>`}<span class="t">${p.custom?`<span class="manual">manual</span> `:""}${p.format==="Reel"?"Reel · ":""}${esc(p.title)}</span></div>
   </div>`;
 }
@@ -949,10 +978,10 @@ function renderFeed(){
   $("#grid").innerHTML = list.map(p=>{
     const st=p.st, nc=eventsFor(p.id).filter(e=>e.kind==="comment").length;
     const pill = st.status==="ok" ? `<span class="pill ok">✓ Aprovado</span>` : st.status==="warn" ? `<span class="pill warn">Ajustes</span>` : `<span class="pill">Pendente</span>`;
-    return `<button type="button" class="tile${passes(st)?"":" dim"}" data-id="${p.id}" aria-label="Post ${p.ord}, ${fmtDate(st.date)}, ${STATUS[st.status].label}">
+    return `<button type="button" class="tile${passes(st)?"":" dim"}${p.hidden?" is-hidden":""}" data-id="${p.id}" aria-label="Post ${p.ord}, ${fmtDate(st.date)}, ${STATUS[st.status].label}">
       ${p.imgs[0]?coverHTML(p):`<span class="ph">Sem arte</span>`}
       <span class="num">${p.ord} · ${fmtDate(st.date)}</span>${p.format==="Reel"?REEL:p.imgs.length>1?MULTI:""}
-      <span class="foot">${pill}${nc?`<span class="pill dark">${nc} coment.</span>`:""}${S.isOwner&&openFlagsOf(p).length?`<span class="pill flag">!</span>`:""}</span>
+      <span class="foot">${pill}${p.hidden?`<span class="pill hidp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c5 0 9 4.5 10 7a13.2 13.2 0 0 1-3.2 4.3"/><path d="M6.6 6.6A13.4 13.4 0 0 0 2 12c1 2.5 5 7 10 7a10.6 10.6 0 0 0 5.4-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>Oculto</span>`:""}${nc?`<span class="pill dark">${nc} coment.</span>`:""}${S.isOwner&&openFlagsOf(p).length?`<span class="pill flag">!</span>`:""}</span>
     </button>`;
   }).join("");
 }
@@ -994,6 +1023,8 @@ function renderDetail(fresh){
   renderOwnerTools(p);
   const s=STATUS[st.status];
   $("#d-status").innerHTML = `<span class="status-badge st ${s.cls}">${s.label}</span>`;
+  { const vd=$("#d-vis"), vt=$("#d-vis-dt"); vd.hidden=vt.hidden=!S.isOwner;
+    if (S.isOwner){ const hid=isHidden(p.id); vd.innerHTML=`<label class="vis-toggle" title="Só a equipe vê este controle"><input type="checkbox" id="d-vis-cb"${hid?"":" checked"}${S.mode==="live"?"":" disabled"}><span class="${hid?"off":""}">${hid?"Oculto para o cliente":"Visível para o cliente"}</span></label>`; } }
   // flags internas
   const fl=$("#d-flags");
   const pf=flagsOf(p);
@@ -1387,6 +1418,7 @@ function bind(){
   $("#img-files").addEventListener("change",e=>{ addImgFiles([...e.target.files]); e.target.value=""; });
   $("#d-imgedit").addEventListener("dragover",e=>{ if([...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
   $("#d-imgedit").addEventListener("drop",e=>{ if(!e.dataTransfer.files.length||!ASSETS) return; e.preventDefault(); addImgFiles([...e.dataTransfer.files]); });
+  $("#d-vis").addEventListener("change",async e=>{ if(e.target.id!=="d-vis-cb" || !S.openId) return; e.target.disabled=true; await setHidden(S.openId, !e.target.checked); });
   $("#d-statusline").addEventListener("click",async e=>{ if(e.target.id==="b-reset"){ await setStatus("pend"); toast("Post voltou para pendente."); }});
   $("#d-send").onclick=async()=>{
     if(!needName()) return;
@@ -1781,12 +1813,13 @@ async function connect(){
   }
   $("#btn-add").hidden = !S.canAdd;
   try { ARTI = await use("artifact"); } catch { ARTI=null; }
-  let got=0; const seen=new Set(); const ready=k=>{ if(seen.has(k)) return; seen.add(k); if(++got===5){ if (!S.navigated){ goLatestMonth(); renderCal(); } if (S.canWrite){ setMode("live"); flushLocal(); } else setMode("local","noperm"); } };
+  let got=0; const seen=new Set(); const ready=k=>{ if(seen.has(k)) return; seen.add(k); if(++got===6){ if (!S.navigated){ goLatestMonth(); renderCal(); } if (S.canWrite){ setMode("live"); flushLocal(); } else setMode("local","noperm"); } };
   DB.collection("custom").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]={...d.data(), id:d.id}; }); S.shared.custom=m; ready("custom"); renderAll(); }, err=>{ setMode("local","error"); });
   DB.collection("captions").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.captions=m; ready("captions"); renderAll(); }, err=>{ setMode("local","error"); });
   DB.collection("media").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.media=m; ready("media"); renderAll(); }, err=>{ setMode("local","error"); });
   // resoluções das pendências internas: só o dono vê o painel; fora da contagem de conexão
   if (S.isOwner) DB.collection("resolved").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.resolved=m; renderAll(); resolveProfiles(); }, ()=>{});
+  DB.collection("hidden").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.hidden=m; S.hidLoaded=true; ready("hidden"); renderAll(); }, ()=>{ S.hidLoaded=true; ready("hidden"); renderAll(); });
   DB.collection("posts").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.posts=m; ready("posts"); renderAll(); }, err=>{ setMode("local","error"); });
   DB.collection("events").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.events=m; ready("events"); renderAll(); resolveProfiles(); }, err=>{ setMode("local","error"); });
 }
