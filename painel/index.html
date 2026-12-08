@@ -127,11 +127,11 @@ main{padding-block:24px 64px}
 .facts a{color:var(--ink);text-decoration:none} .facts a:hover{text-decoration:underline}
 .counts{display:flex;gap:6px;flex-wrap:wrap}
 .tl{display:grid;grid-template-columns:repeat(35,minmax(0,1fr));gap:2px}
-.tl i{height:22px;border-radius:3px;background:var(--sunken);position:relative;display:block}
-.tl i.we{background:color-mix(in srgb,var(--sand) 25%,var(--bg))}
+.tl i{height:22px;border-radius:3px;background:var(--line);position:relative;display:block}
+.tl i.we{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .tl i.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .tl i.m1::before{content:attr(data-m);position:absolute;top:-15px;left:0;font-size:10px;color:var(--faint);font-style:normal;white-space:nowrap}
-.tl i.ok{background:var(--ok)} .tl i.pend{background:var(--pend)} .tl i.warn{background:var(--warn)}
+.tl i.ok{background:var(--ok)} .tl i.pend{background:var(--faint)} .tl i.warn{background:var(--warn)}
 .tl i.many::after{content:"";position:absolute;right:2px;top:2px;width:4px;height:4px;border-radius:50%;background:var(--bg)}
 .tl-wrap{padding-top:14px}
 .tl-legend{display:flex;gap:12px;font-size:11.5px;color:var(--faint);margin-top:6px;flex-wrap:wrap}
@@ -365,7 +365,7 @@ function cardHTML(c,s,today){
     <div class="facts">${fo}${planned}</div>
     ${counts}
     <div class="tl-wrap"><div class="tl" aria-label="Próximos 35 dias">${cells}</div>
-    <div class="tl-legend"><span style="--c:var(--ok)">aprovado</span><span style="--c:var(--pend)">pendente</span><span style="--c:var(--warn)">ajuste</span></div></div>
+    <div class="tl-legend"><span style="--c:var(--ok)">aprovado</span><span style="--c:var(--faint)">pendente</span><span style="--c:var(--warn)">ajuste</span></div></div>
   </article>`;
 }
 function renderFeed(){
