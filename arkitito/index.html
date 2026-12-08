@@ -419,6 +419,16 @@ body{letter-spacing:-.003em}
 .vis-toggle input:disabled{opacity:.5;cursor:default}
 .vis-toggle .off{color:var(--muted)}
 
+/* ===== legenda por imagem do carrossel ===== */
+.slidecap{margin:0 14px 14px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13.5px}
+.slidecap .sc-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.slidecap .sc-text{margin:6px 0 0;white-space:pre-wrap;line-height:1.5;color:var(--ink)}
+.slidecap .sc-text:empty{display:none}
+.slidecap textarea{width:100%;margin-top:8px;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit;line-height:1.5;resize:vertical}
+.slidecap .row{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:6px} .slidecap .grow{margin-right:auto}
+.strip button.has-cap{position:relative}
+.strip button.has-cap::after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1.5px var(--surface)}
+
 /* ===== versão escura (automática quando o aparelho está no modo escuro) — mesma paleta ===== */
 @media (prefers-color-scheme:dark){
   :root{
@@ -570,6 +580,14 @@ body{letter-spacing:-.003em}
       </div>
       <div class="dots" id="d-dots"></div>
       <div class="strip" id="d-strip" aria-label="Todas as imagens do carrossel"></div>
+      <div class="slidecap" id="d-slidecap" hidden>
+        <div class="sc-head"><span class="eyebrow" id="sc-label"></span><button class="linkbtn" type="button" id="sc-edit" hidden></button></div>
+        <p class="sc-text" id="sc-text"></p>
+        <div class="sc-form" id="sc-form" hidden>
+          <textarea id="sc-input" rows="3" spellcheck="true" placeholder="Texto que acompanha esta imagem"></textarea>
+          <div class="row"><button class="linkbtn grow" type="button" id="sc-del" hidden>Remover legenda</button><button class="btn sm" type="button" id="sc-cancel">Cancelar</button><button class="btn primary sm" type="button" id="sc-save">Salvar</button></div>
+        </div>
+      </div>
     </div>
     <div class="side">
       <div class="side-head">
@@ -781,6 +799,29 @@ async function setHidden(id, hide){
   } catch(err){ toast("Não foi possível alterar agora. Tente de novo."); }
   renderAll();
 }
+/* legenda por imagem do carrossel (coleção "slidecaps"; todos leem, só a equipe grava) */
+function slideKey(p, cur){ if (!cur || cur.type==="none") return null; if (p.video && cur.src===p.video) return "video:main"; return srcToKey(cur.src, cur.type==="video"); }
+function slideCapOf(p, key){ const d=((S.shared&&S.shared.slidecaps)||{})[p.id]; return (d&&d.caps&&key&&typeof d.caps[key]==="string") ? d.caps[key] : ""; }
+function renderSlideCap(p, cur, n){
+  const box=$("#d-slidecap"), key=slideKey(p,cur), txt=slideCapOf(p,key), can=!!S.canEditText && S.mode==="live";
+  const editing = !!(can && S.scEdit && S.scEdit.id===p.id && S.scEdit.key===key);
+  box.hidden = !key || (!txt && !can);
+  if (box.hidden) return;
+  const what = cur.type==="video" ? "do vídeo" : "da imagem";
+  $("#sc-label").textContent = n>1 ? `Legenda ${what} ${S.slide+1}/${n}` : `Legenda ${what}`;
+  $("#sc-text").textContent = editing ? "" : txt;
+  $("#sc-edit").hidden = !can || editing;
+  $("#sc-edit").textContent = txt ? "Editar" : "+ Adicionar legenda";
+  $("#sc-form").hidden = !editing;
+  $("#sc-del").hidden = !txt;
+}
+async function saveSlideCap(id, key, text, label){
+  const old=(S.shared.slidecaps||{})[id]||{caps:{}}; const caps={...(old.caps||{})};
+  if (text) caps[key]=text; else delete caps[key];
+  if (Object.keys(caps).length){ const doc={caps, at:new Date().toISOString(), uid:(S.me&&S.me.id)||null}; await DB.collection("slidecaps").doc(id).set(doc); S.shared.slidecaps[id]=doc; }
+  else { await DB.collection("slidecaps").doc(id).delete(); delete S.shared.slidecaps[id]; }
+  await addEvent({post:id, kind:"edited", note:(text?"legenda ":"legenda removida ")+label});
+}
 function findPost(id){ return allPosts().find(p=>p.id===id); }
 function coverHTML(p, attrs){ const s=p.imgs[0]; if (!s) return ""; return isVid(p,s) ? `<video src="${s}#t=0.1" muted playsinline preload="metadata" ${attrs||""}></video>` : `<img src="${s}" alt="" loading="lazy" ${attrs||""}>`; }
 function slidesOf(p){ const sl=p.imgs.map(src=>({type:isVid(p,src)?"video":"img",src})); if (p.video) sl.push({type:"video",src:p.video}); return sl.length?sl:[{type:"none"}]; }
@@ -839,7 +880,7 @@ const ls = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ re
 /* ================= estado ================= */
 // shared: o que veio do banco compartilhado. local: ações deste navegador ainda não gravadas no compartilhado.
 const S = {
-  shared:{posts:{}, events:{}, custom:{}, captions:{}, media:{}, resolved:{}, hidden:{}}, canEditText:false, capEdit:null, imgEdit:null,
+  shared:{posts:{}, events:{}, custom:{}, captions:{}, media:{}, resolved:{}, hidden:{}, slidecaps:{}}, canEditText:false, capEdit:null, imgEdit:null,
   local: ls.get(PLAN.key+":pending") || {posts:{}, events:{}},
   mode:"connecting",   // connecting | live | local
   canWrite:false, isOwner:false, canAdd:false, me:{id:null}, profiles:{},
@@ -988,7 +1029,7 @@ function renderFeed(){
 
 /* ---- detalhe ---- */
 function openPost(id, slide=0){
-  cancelImgEdit(); S.openId=id; S.slide=slide; S.composeMode="comment"; S.capEdit=null; $("#d-owner").dataset.confirm="";
+  cancelImgEdit(); S.openId=id; S.slide=slide; S.composeMode="comment"; S.capEdit=null; S.scEdit=null; $("#d-owner").dataset.confirm="";
   $("#d-text").value=""; $("#modal").hidden=false; document.body.style.overflow="hidden";
   renderDetail(true);
   setTimeout(()=>$("#d-close").focus(),0);
@@ -1006,7 +1047,8 @@ function renderDetail(fresh){
   $("#d-count").textContent=cur.type==="none"?"":`${S.slide+1}/${n}`;
   $("#s-prev").disabled=S.slide===0; $("#s-next").disabled=S.slide===n-1;
   $("#d-dots").innerHTML=n>1?sl.map((_,i)=>`<i class="${i===S.slide?"on":""}"></i>`).join(""):"";
-  $("#d-strip").innerHTML=n>1?sl.map((x,i)=>`<button type="button" data-s="${i}" aria-label="${x.type==="video"?"Vídeo":"Imagem "+(i+1)}" aria-current="${i===S.slide}">${x.type==="video"?`<span class="vthumb"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>`:`<img src="${x.src}" alt="">`}</button>`).join(""):"";
+  $("#d-strip").innerHTML=n>1?sl.map((x,i)=>`<button type="button" data-s="${i}" class="${slideCapOf(p,slideKey(p,x))?"has-cap":""}" aria-label="${x.type==="video"?"Vídeo":"Imagem "+(i+1)}${slideCapOf(p,slideKey(p,x))?", com legenda":""}" aria-current="${i===S.slide}">${x.type==="video"?`<span class="vthumb"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>`:`<img src="${x.src}" alt="">`}</button>`).join(""):"";
+  renderSlideCap(p, cur, n);
   const nVid=p.imgs.filter(s=>isVid(p,s)).length, nImg=p.imgs.length-nVid;
   const desc = p.format==="Reel" ? `capa + ${p.video?"vídeo":"vídeo pendente"}` : [nImg?`${nImg} ${nImg===1?"imagem":"imagens"}`:"", nVid?`${nVid} ${nVid===1?"vídeo":"vídeos"}`:""].filter(Boolean).join(" e ") || "sem arte";
   $("#d-eyebrow").textContent=`Post ${p.ord} de ${list.length} · ${fmtLabel(p)} · ${desc}${p.custom?" · adicionado manualmente":""}`;
@@ -1419,6 +1461,16 @@ function bind(){
   $("#d-imgedit").addEventListener("dragover",e=>{ if([...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
   $("#d-imgedit").addEventListener("drop",e=>{ if(!e.dataTransfer.files.length||!ASSETS) return; e.preventDefault(); addImgFiles([...e.dataTransfer.files]); });
   $("#d-vis").addEventListener("change",async e=>{ if(e.target.id!=="d-vis-cb" || !S.openId) return; e.target.disabled=true; await setHidden(S.openId, !e.target.checked); });
+  { const curKey=()=>{ const p=findPost(S.openId); if(!p) return {}; const sl=slidesOf(p), n=sl.length; return {p, key:slideKey(p,sl[S.slide]), label:(sl[S.slide].type==="video"?"do vídeo ":"da imagem ")+(n>1?`${S.slide+1}/${n}`:"")}; };
+    $("#sc-edit").onclick=()=>{ const {p,key}=curKey(); if(!p||!key) return; S.scEdit={id:p.id,key}; $("#sc-input").value=slideCapOf(p,key); renderDetail(); setTimeout(()=>$("#sc-input").focus(),0); };
+    $("#sc-cancel").onclick=()=>{ S.scEdit=null; renderDetail(); };
+    const save=async(text)=>{ const {p,key,label}=curKey(); if(!p||!key) return; ["#sc-save","#sc-del","#sc-cancel"].forEach(s=>$(s).disabled=true);
+      try { await saveSlideCap(p.id,key,text,label.trim()); S.scEdit=null; toast(text?"Legenda da imagem salva.":"Legenda da imagem removida."); }
+      catch(err){ toast("Não foi possível salvar agora. Tente de novo."); }
+      ["#sc-save","#sc-del","#sc-cancel"].forEach(s=>$(s).disabled=false); renderDetail(); };
+    $("#sc-save").onclick=()=>save($("#sc-input").value.trim());
+    $("#sc-del").onclick=()=>save("");
+  }
   $("#d-statusline").addEventListener("click",async e=>{ if(e.target.id==="b-reset"){ await setStatus("pend"); toast("Post voltou para pendente."); }});
   $("#d-send").onclick=async()=>{
     if(!needName()) return;
@@ -1673,11 +1725,10 @@ async function moveDate(id, to){
 }
 
 /* ================= mês inicial ================= */
-// abre no mês do post mais recente (a última data do calendário, incluindo posts manuais e datas alteradas)
+// abre no dia de hoje (mês atual; na visão semanal, a semana atual)
 function goLatestMonth(){
-  const ds=ordered().map(p=>p.st.date).filter(Boolean).sort();
-  const last=ds.length ? parse(ds[ds.length-1]) : new Date();
-  S.cursor = new Date(last.getFullYear(), last.getMonth(), 1);
+  const t=new Date();
+  S.cursor = new Date(t.getFullYear(), t.getMonth(), t.getDate());
 }
 
 /* ================= versão pública automática =================
@@ -1813,12 +1864,13 @@ async function connect(){
   }
   $("#btn-add").hidden = !S.canAdd;
   try { ARTI = await use("artifact"); } catch { ARTI=null; }
-  let got=0; const seen=new Set(); const ready=k=>{ if(seen.has(k)) return; seen.add(k); if(++got===6){ if (!S.navigated){ goLatestMonth(); renderCal(); } if (S.canWrite){ setMode("live"); flushLocal(); } else setMode("local","noperm"); } };
+  let got=0; const seen=new Set(); const ready=k=>{ if(seen.has(k)) return; seen.add(k); if(++got===7){ if (!S.navigated){ goLatestMonth(); renderCal(); } if (S.canWrite){ setMode("live"); flushLocal(); } else setMode("local","noperm"); } };
   DB.collection("custom").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]={...d.data(), id:d.id}; }); S.shared.custom=m; ready("custom"); renderAll(); }, err=>{ setMode("local","error"); });
   DB.collection("captions").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.captions=m; ready("captions"); renderAll(); }, err=>{ setMode("local","error"); });
   DB.collection("media").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.media=m; ready("media"); renderAll(); }, err=>{ setMode("local","error"); });
   // resoluções das pendências internas: só o dono vê o painel; fora da contagem de conexão
   if (S.isOwner) DB.collection("resolved").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.resolved=m; renderAll(); resolveProfiles(); }, ()=>{});
+  DB.collection("slidecaps").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.slidecaps=m; ready("slidecaps"); renderAll(); }, ()=>{ ready("slidecaps"); });
   DB.collection("hidden").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.hidden=m; S.hidLoaded=true; ready("hidden"); renderAll(); }, ()=>{ S.hidLoaded=true; ready("hidden"); renderAll(); });
   DB.collection("posts").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.posts=m; ready("posts"); renderAll(); }, err=>{ setMode("local","error"); });
   DB.collection("events").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.events=m; ready("events"); renderAll(); resolveProfiles(); }, err=>{ setMode("local","error"); });
