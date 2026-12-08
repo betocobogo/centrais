@@ -1724,6 +1724,16 @@ async function moveDate(id, to){
   toast(`Post movido para ${fmtDate(to)}.`);
 }
 
+/* ================= abrir post pelo link (?post=<id>) ================= */
+function openFromURL(){
+  let id=null; try { id=new URLSearchParams(location.search).get("post"); } catch {}
+  if (!id) return;
+  try { const u=new URL(location.href); u.searchParams.delete("post"); history.replaceState(null,"",u.pathname+(u.search||"")+u.hash); } catch {}
+  const p=ordered().find(x=>x.id===id);
+  if (!p){ toast("Este post não está mais disponível."); return; }
+  S.navigated=true; S.cursor=parse(p.st.date); renderCal(); openPost(id);
+}
+
 /* ================= mês inicial ================= */
 // abre no dia de hoje (mês atual; na visão semanal, a semana atual)
 function goLatestMonth(){
@@ -1864,7 +1874,7 @@ async function connect(){
   }
   $("#btn-add").hidden = !S.canAdd;
   try { ARTI = await use("artifact"); } catch { ARTI=null; }
-  let got=0; const seen=new Set(); const ready=k=>{ if(seen.has(k)) return; seen.add(k); if(++got===7){ if (!S.navigated){ goLatestMonth(); renderCal(); } if (S.canWrite){ setMode("live"); flushLocal(); } else setMode("local","noperm"); } };
+  let got=0; const seen=new Set(); const ready=k=>{ if(seen.has(k)) return; seen.add(k); if(++got===7){ if (!S.navigated){ goLatestMonth(); renderCal(); } openFromURL(); if (S.canWrite){ setMode("live"); flushLocal(); } else setMode("local","noperm"); } };
   DB.collection("custom").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]={...d.data(), id:d.id}; }); S.shared.custom=m; ready("custom"); renderAll(); }, err=>{ setMode("local","error"); });
   DB.collection("captions").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.captions=m; ready("captions"); renderAll(); }, err=>{ setMode("local","error"); });
   DB.collection("media").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.media=m; ready("media"); renderAll(); }, err=>{ setMode("local","error"); });

@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Crect x='7' y='7' width='8' height='8' rx='2' fill='%23E8E5E1'/%3E%3Crect x='17' y='7' width='8' height='8' rx='2' fill='%2332744A'/%3E%3Crect x='7' y='17' width='8' height='8' rx='2' fill='%23EA9742'/%3E%3Crect x='17' y='17' width='8' height='8' rx='2' fill='%23205EC9'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel das centrais</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<style>
+/* Painel da equipe: o que está aprovado em cada cliente, o que precisa de atenção e o que os clientes fizeram.
+   Paleta Cobogó: 000000 · 205EC9 · 32744A · D14D45 · E8E5E1 · EA9742 */
+:root{
+  --black:#000000; --blue:#205EC9; --green:#32744A; --red:#D14D45; --sand:#E8E5E1; --orange:#EA9742;
+  --bg:#FFFFFF; --surface:#FFFFFF; --sunken:color-mix(in srgb,var(--sand) 45%,#fff); --ink:var(--black);
+  --muted:color-mix(in srgb,var(--black) 55%,#fff); --faint:color-mix(in srgb,var(--black) 35%,#fff);
+  --line:var(--sand); --line-strong:color-mix(in srgb,var(--sand) 80%,var(--black) 12%);
+  --accent:var(--blue); --accent-soft:color-mix(in srgb,var(--blue) 9%,#fff);
+  --ok:var(--green); --ok-soft:color-mix(in srgb,var(--green) 10%,#fff);
+  --warn:var(--red); --warn-soft:color-mix(in srgb,var(--red) 9%,#fff);
+  --pend:color-mix(in srgb,var(--black) 45%,#fff); --pend-soft:var(--sunken);
+  --flag:var(--orange); --flag-soft:color-mix(in srgb,var(--orange) 12%,#fff);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05);
+  --f-ui:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"Geist Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:var(--black); --surface:color-mix(in srgb,var(--sand) 5%,var(--black)); --sunken:color-mix(in srgb,var(--sand) 10%,var(--black));
+    --ink:var(--sand); --muted:color-mix(in srgb,var(--sand) 62%,var(--black)); --faint:color-mix(in srgb,var(--sand) 40%,var(--black));
+    --line:color-mix(in srgb,var(--sand) 13%,var(--black)); --line-strong:color-mix(in srgb,var(--sand) 22%,var(--black));
+    --accent:color-mix(in srgb,var(--blue) 72%,#fff); --accent-soft:color-mix(in srgb,var(--blue) 20%,var(--black));
+    --ok:color-mix(in srgb,var(--green) 62%,#fff); --ok-soft:color-mix(in srgb,var(--green) 22%,var(--black));
+    --warn:color-mix(in srgb,var(--red) 85%,#fff); --warn-soft:color-mix(in srgb,var(--red) 18%,var(--black));
+    --pend:color-mix(in srgb,var(--sand) 50%,var(--black)); --pend-soft:var(--sunken);
+    --flag:var(--orange); --flag-soft:color-mix(in srgb,var(--orange) 14%,var(--black));
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 6px 20px rgba(0,0,0,.35); color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-ui);letter-spacing:-.003em;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+[hidden]{display:none!important}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:500;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--sunken)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:5px 11px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:default}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:500;font-size:12.5px}
+.linkbtn:hover{text-decoration:underline}
+
+/* topo */
+.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px;padding-block:10px}
+.brand{display:flex;flex-direction:column;min-width:0;margin-right:auto}
+.brand h1{margin:0;font-size:18px;font-weight:500;letter-spacing:-.01em}
+.bell{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0}
+.bell:hover{background:var(--sunken)}
+.bell svg{width:18px;height:18px}
+.bell .badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:600;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2px var(--bg)}
+.who{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+@media (max-width:640px){ .who .name{display:none} }
+
+/* login */
+.gate{min-height:calc(100vh - 64px);display:grid;place-items:center;padding:24px 0}
+.gate .box{width:min(420px,100%);border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:24px;box-shadow:var(--shadow)}
+.gate h2{margin:0 0 6px;font-size:20px;font-weight:500}
+.gate p{margin:0 0 14px;color:var(--muted)}
+.gate form{display:flex;flex-direction:column;gap:10px}
+.gate input{border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 16px;font:inherit}
+.gate .msg{font-size:13px;color:var(--muted);margin:0}
+
+/* corpo */
+main{padding-block:24px 64px}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}
+.stat b{display:block;font-size:26px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.stat span{color:var(--muted);font-size:12.5px}
+.stat.warn b{color:var(--warn)} .stat.ok b{color:var(--ok)} .stat.flag b{color:color-mix(in srgb,var(--orange) 80%,var(--ink))}
+@media (max-width:760px){ .summary{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+@media (max-width:1020px){ .layout{grid-template-columns:minmax(0,1fr)} }
+.sect{margin-bottom:28px}
+.sect-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
+.sect-head h2{margin:0;font-size:15px;font-weight:600}
+.sect-head .muted{color:var(--muted);font-size:12.5px}
+
+/* atenção */
+.att{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.att a{display:grid;grid-template-columns:92px 28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;text-decoration:none;border-top:1px solid var(--line)}
+.att a:first-child{border-top:0}
+.att a:hover{background:var(--sunken)}
+.att .d{font-size:12.5px;color:var(--muted)} .att .d b{color:var(--ink);font-weight:600}
+.att .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att .t small{color:var(--muted);margin-right:6px}
+.att .empty{padding:14px;color:var(--muted)}
+@media (max-width:560px){ .att a{grid-template-columns:28px minmax(0,1fr) auto} .att .d{grid-column:2/4;order:-1;margin-left:38px} }
+.av{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--line-strong);background:var(--sunken);flex:none}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.ok{color:var(--ok);background:var(--ok-soft)} .st.warn{color:var(--warn);background:var(--warn-soft)} .st.pend{color:var(--muted);background:var(--pend-soft)}
+
+/* clientes */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card-head{display:flex;align-items:center;gap:12px;min-width:0}
+.card-head .av{width:44px;height:44px}
+.card-head .nm{min-width:0;margin-right:auto}
+.card-head .nm b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-head .nm span{color:var(--muted);font-size:12.5px}
+.cover{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cover .lbl{color:var(--muted);font-size:12.5px;width:100%}
+.cover .big{font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.cover .big small{font-size:14px;color:var(--muted);font-weight:400;margin-left:4px}
+.cover .tag{font-size:12px;font-weight:500;border-radius:999px;padding:2px 9px}
+.tag.good{color:var(--ok);background:var(--ok-soft)} .tag.mid{color:var(--muted);background:var(--sunken)} .tag.low{color:color-mix(in srgb,var(--orange) 75%,var(--ink));background:var(--flag-soft)} .tag.none{color:var(--warn);background:var(--warn-soft)}
+.facts{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:500}
+.facts a{color:var(--ink);text-decoration:none} .facts a:hover{text-decoration:underline}
+.counts{display:flex;gap:6px;flex-wrap:wrap}
+.tl{display:grid;grid-template-columns:repeat(35,minmax(0,1fr));gap:2px}
+.tl i{height:22px;border-radius:3px;background:var(--sunken);position:relative;display:block}
+.tl i.we{background:color-mix(in srgb,var(--sand) 25%,var(--bg))}
+.tl i.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tl i.m1::before{content:attr(data-m);position:absolute;top:-15px;left:0;font-size:10px;color:var(--faint);font-style:normal;white-space:nowrap}
+.tl i.ok{background:var(--ok)} .tl i.pend{background:var(--pend)} .tl i.warn{background:var(--warn)}
+.tl i.many::after{content:"";position:absolute;right:2px;top:2px;width:4px;height:4px;border-radius:50%;background:var(--bg)}
+.tl-wrap{padding-top:14px}
+.tl-legend{display:flex;gap:12px;font-size:11.5px;color:var(--faint);margin-top:6px;flex-wrap:wrap}
+.tl-legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-0px;background:var(--c)}
+
+/* atividade */
+.feed{border:1px solid var(--line);border-radius:14px;background:var(--surface);position:sticky;top:84px;max-height:calc(100vh - 104px);display:flex;flex-direction:column;overflow:hidden}
+@media (max-width:1020px){ .feed{position:static;max-height:none} }
+.feed-head{padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.feed-head .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.feed-head h2{margin:0;font-size:15px;font-weight:600}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{border:0;background:transparent;border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--muted)}
+.chip:hover{background:var(--sunken)}
+.chip[aria-pressed="true"]{background:var(--sunken);color:var(--ink);font-weight:500}
+.items{overflow-y:auto;flex:1}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 16px;border-top:1px solid var(--line);text-decoration:none;position:relative}
+.item:first-child{border-top:0}
+.item:hover{background:var(--sunken)}
+.item.unread{background:var(--accent-soft)}
+.item.unread::after{content:"";position:absolute;right:12px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.item .l1{font-size:13px;padding-right:14px}
+.item .l1 b{font-weight:600}
+.item .act-ok{color:var(--ok);font-weight:500} .item .act-warn{color:var(--warn);font-weight:500} .item .act-com{color:var(--ink);font-weight:500} .item .act-pend{color:var(--muted);font-weight:500}
+.item q{display:block;margin-top:4px;font-size:13px;color:var(--ink);quotes:"“" "”";background:var(--sunken);border-radius:8px;padding:6px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.item.unread q{background:var(--surface)}
+.item .l2{margin-top:3px;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.items .empty{padding:18px 16px;color:var(--muted)}
+.feed-foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.live{display:inline-flex;align-items:center;gap:6px}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.live.off::before{background:var(--faint)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13.5px;box-shadow:var(--shadow);z-index:20;max-width:calc(100% - 32px)}
+.loading{padding:40px 0;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="eyebrow">Cobogó · Equipe</span><h1>Painel das centrais</h1></div>
+    <button class="bell" id="bell" type="button" aria-label="Atividade dos clientes" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span class="badge" id="badge" hidden>0</span>
+    </button>
+    <div class="who" id="who" hidden><span class="name" id="who-name"></span><button class="btn sm" id="logout" type="button">Sair</button></div>
+  </div>
+</header>
+
+<section class="gate wrap" id="gate" hidden>
+  <div class="box">
+    <h2 id="gate-title">Entrar como equipe</h2>
+    <p id="gate-text">Digite seu e-mail da equipe. Você recebe um link de acesso; abra o link neste mesmo navegador.</p>
+    <form id="login-form" novalidate>
+      <input type="email" id="login-email" autocomplete="email" placeholder="seu@email.com.br" aria-label="E-mail">
+      <button class="btn primary" type="submit" id="login-send">Enviar link de acesso</button>
+      <p class="msg" id="login-msg" hidden></p>
+    </form>
+  </div>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <div class="summary" id="summary"></div>
+  <div class="layout">
+    <div>
+      <section class="sect">
+        <div class="sect-head"><h2>Precisa de atenção</h2><span class="muted">próximos 7 dias, sem aprovação</span></div>
+        <div class="att" id="att"></div>
+      </section>
+      <section class="sect">
+        <div class="sect-head"><h2>Clientes</h2><span class="muted" id="cards-note"></span></div>
+        <div class="cards" id="cards"><div class="loading">Carregando as centrais…</div></div>
+      </section>
+    </div>
+    <aside class="feed" id="feed" aria-label="Atividade dos clientes">
+      <div class="feed-head">
+        <div class="row"><h2>Atividade dos clientes</h2><button class="linkbtn" id="mark-read" type="button">Marcar como lidas</button></div>
+        <div class="chips" id="chips">
+          <button class="chip" data-f="all" aria-pressed="true" type="button">Tudo</button>
+          <button class="chip" data-f="ok" aria-pressed="false" type="button">Aprovações</button>
+          <button class="chip" data-f="warn" aria-pressed="false" type="button">Ajustes</button>
+          <button class="chip" data-f="com" aria-pressed="false" type="button">Comentários</button>
+        </div>
+      </div>
+      <div class="items" id="items"></div>
+      <div class="feed-foot"><span class="live off" id="live">Conectando…</span><button class="linkbtn" id="notif" type="button" hidden>Ativar avisos do navegador</button></div>
+    </aside>
+  </div>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ---------- clientes (uma central por pasta; "key" é a chave dos dados no banco) ---------- */
+const CLIENTS = [
+  {folder:"arkitito",        key:"arkitito",            name:"Arkitito",        handle:"@arkitito"},
+  {folder:"bacco",           key:"bacco",               name:"Bacco",           handle:"@baccoarquitetos"},
+  {folder:"gilda-meirelles", key:"gilda-meirelles",     name:"Gilda Meirelles", handle:"@gildameirellesarquitetura"},
+  {folder:"hype-studio",     key:"hype-studio-2026-10", name:"Hype Studio",     handle:"@hypestudioarq"},
+  {folder:"kruchin",         key:"kruchin",             name:"Kruchin",         handle:"@kruchinarquitetura"},
+  {folder:"std45",           key:"std45",               name:"Studio 45",       handle:"@std45"},
+];
+const BY_KEY = Object.fromEntries(CLIENTS.map(c=>[c.key,c]));
+const COLS = ["posts","custom","events","hidden","captions"];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls = { get(k){ try{ return localStorage.getItem(k); }catch{ return null; } }, set(k,v){ try{ localStorage.setItem(k,v); }catch{} } };
+const pad = n => String(n).padStart(2,"0");
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
+const WD = ["dom","seg","ter","qua","qui","sex","sáb"];
+const MES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const dm = s => { const d=parse(s); return `${pad(d.getDate())}/${pad(d.getMonth()+1)}`; };
+const wd = s => WD[parse(s).getDay()];
+const daysBetween = (a,b) => Math.round((parse(b)-parse(a))/864e5);
+const titleOf = pt => { const l=String(pt||"").split("\n").map(x=>x.trim()).find(Boolean)||"(sem legenda)"; return l.length>90?l.slice(0,88)+"…":l; };
+function ago(t){
+  const s=(Date.now()-new Date(t).getTime())/1000;
+  if (s<60) return "agora"; if (s<3600) return `há ${Math.floor(s/60)} min`; if (s<86400) return `há ${Math.floor(s/3600)} h`;
+  const d=new Date(t); const days=Math.floor(s/86400);
+  return days<7 ? `há ${days} ${days===1?"dia":"dias"}` : `${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true,3200); }
+
+/* ---------- estado ---------- */
+const CFG = window.CENTRAL_CONFIG||{};
+const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {auth:{persistSession:true, detectSessionInUrl:true, flowType:"implicit"}});
+const S = { static:{}, db:{}, filter:ls.get("painel:filtro")||"all", lastSeen:ls.get("painel:lido")||"", live:false, booted:false };
+CLIENTS.forEach(c=>{ S.db[c.key]=Object.fromEntries(COLS.map(k=>[k,{}])); });
+
+/* ---------- dados ---------- */
+async function loadStatic(){
+  await Promise.all(CLIENTS.map(async c=>{
+    try {
+      const h=await fetch(`../${c.folder}/index.html?nc=${Date.now()}`,{cache:"no-store"}).then(r=>r.text());
+      const m=h.match(/<script type="application\/json" id="plan-data">([\s\S]*?)<\/script>/);
+      S.static[c.key]=m ? JSON.parse(m[1].replace(/<\\\//g,"</")) : {posts:[]};
+    } catch { S.static[c.key]={posts:[]}; }
+  }));
+}
+async function loadDB(){
+  const keys=CLIENTS.map(c=>c.key);
+  for (let from=0;;from+=1000){
+    const {data,error}=await sb.from("docs").select("central,collection,id,data").in("central",keys).in("collection",COLS).range(from,from+999);
+    if (error) throw error;
+    data.forEach(r=>{ S.db[r.central][r.collection][r.id]=r.data; });
+    if (data.length<1000) break;
+  }
+}
+function postsOf(c){
+  const D=S.db[c.key], st=S.static[c.key]||{posts:[]};
+  const base=(st.posts||[]).map(p=>({id:"p"+pad(p.n), n:p.n, date:p.date, format:p.format, pt:p.pt}));
+  const cus=Object.entries(D.custom).filter(([,v])=>v&&/^\d{4}-\d{2}-\d{2}$/.test(v.date||"")).map(([id,v])=>({id, n:999, date:v.date, format:v.format||"Carrossel", pt:v.pt, custom:true}));
+  return base.concat(cus).map(p=>{
+    const s=D.posts[p.id]||{}, cap=D.captions[p.id];
+    const pt=(cap&&typeof cap.pt==="string")?cap.pt:p.pt;
+    return {...p, date:(s.date&&/^\d{4}-\d{2}-\d{2}$/.test(s.date))?s.date:p.date, status:["ok","warn","pend"].includes(s.status)?s.status:"pend", title:titleOf(pt), hidden:!!(D.hidden[p.id]&&D.hidden[p.id].hidden)};
+  }).sort((a,b)=>a.date.localeCompare(b.date)||a.n-b.n);
+}
+function summaryOf(c){
+  const today=iso(new Date()), all=postsOf(c), vis=all.filter(p=>!p.hidden);
+  const up=vis.filter(p=>p.date>=today);
+  let approvedUntil=null, firstOpen=null;
+  for (const p of up){ if (p.status==="ok") approvedUntil=p.date; else { firstOpen=p; break; } }
+  const cnt={ok:0,pend:0,warn:0}; up.forEach(p=>cnt[p.status]++);
+  return {all, vis, up, approvedUntil, firstOpen, cnt, plannedUntil:up.length?up[up.length-1].date:null, hiddenCount:all.filter(p=>p.hidden&&p.date>=today).length,
+          coverDays:approvedUntil?daysBetween(today,approvedUntil):-1};
+}
+const isClient = e => !!e && typeof e.uid==="string" && e.uid.startsWith("v_");
+function activity(){
+  const out=[];
+  CLIENTS.forEach(c=>{
+    const ev=Object.values(S.db[c.key].events).filter(e=>e&&isClient(e)&&(e.kind==="comment"||(e.kind==="status"&&e.to)));
+    const posts=Object.fromEntries(postsOf(c).map(p=>[p.id,p]));
+    ev.forEach(e=>{
+      // o pedido de ajuste grava um comentário e uma mudança de status juntos: mostra só o comentário
+      if (e.kind==="status" && e.to==="warn" && ev.some(x=>x.kind==="comment"&&x.ajuste&&x.post===e.post&&x.uid===e.uid&&Math.abs(new Date(x.at)-new Date(e.at))<15000)) return;
+      const type = e.kind==="comment" ? (e.ajuste?"warn":"com") : (e.to==="ok"?"ok":e.to==="warn"?"warn":"pend");
+      out.push({c, e, type, post:posts[e.post]});
+    });
+  });
+  return out.sort((a,b)=>String(b.e.at).localeCompare(String(a.e.at)));
+}
+const centralLink = (c, postId) => `../${c.folder}/${postId?`?post=${encodeURIComponent(postId)}`:""}`;
+
+/* ---------- desenho ---------- */
+function render(){
+  const today=iso(new Date()), sums=CLIENTS.map(c=>({c, s:summaryOf(c)}));
+  // resumo
+  const urgent=[]; sums.forEach(({c,s})=>s.up.forEach(p=>{ if(p.status!=="ok" && daysBetween(today,p.date)<=7) urgent.push({c,p}); }));
+  urgent.sort((a,b)=>a.p.date.localeCompare(b.p.date));
+  const totalPend=sums.reduce((n,{s})=>n+s.cnt.pend,0), totalWarn=sums.reduce((n,{s})=>n+s.cnt.warn,0);
+  const low=sums.filter(({s})=>s.coverDays<7).length;
+  $("#summary").innerHTML=`
+    <div class="stat ${urgent.length?"warn":"ok"}"><b class="mono">${urgent.length}</b><span>posts nos próximos 7 dias sem aprovação</span></div>
+    <div class="stat ${totalWarn?"warn":""}"><b class="mono">${totalWarn}</b><span>com ajuste solicitado</span></div>
+    <div class="stat"><b class="mono">${totalPend}</b><span>pendentes de avaliação</span></div>
+    <div class="stat ${low?"flag":"ok"}"><b class="mono">${low}</b><span>${low===1?"cliente":"clientes"} com menos de 7 dias aprovados</span></div>`;
+  // atenção
+  $("#att").innerHTML = urgent.length ? urgent.map(({c,p})=>`<a href="${centralLink(c,p.id)}"><span class="d"><b>${wd(p.date)} ${dm(p.date)}</b>${p.date===today?" · hoje":""}</span><img class="av" src="../${c.folder}/avatar.png" alt=""><span class="t"><small>${esc(c.name)}</small>${esc(p.title)}</span><span class="st ${p.status}">${p.status==="warn"?"Ajuste solicitado":"Pendente"}</span></a>`).join("")
+    : `<div class="empty">Tudo aprovado para os próximos 7 dias.</div>`;
+  // clientes
+  $("#cards").innerHTML = sums.map(({c,s})=>cardHTML(c,s,today)).join("");
+  $("#cards-note").textContent = `aprovado até = última data aprovada em sequência a partir de hoje`;
+  renderFeed();
+}
+function coverTag(s){
+  if (!s.up.length) return `<span class="tag none">sem posts planejados</span>`;
+  if (s.coverDays<0) return `<span class="tag none">próximo post sem aprovação</span>`;
+  const d=s.coverDays, cls=d>=14?"good":d>=7?"mid":"low";
+  return `<span class="tag ${cls}">${d===0?"só hoje":`${d} ${d===1?"dia":"dias"} à frente`}</span>`;
+}
+function cardHTML(c,s,today){
+  const big = s.approvedUntil ? `${dm(s.approvedUntil)}<small>${wd(s.approvedUntil)}</small>` : "—";
+  const fo = s.firstOpen ? `<div>Próximo sem aprovação: <a href="${centralLink(c,s.firstOpen.id)}"><b>${wd(s.firstOpen.date)} ${dm(s.firstOpen.date)}</b> · ${esc(s.firstOpen.title)}</a> <span class="st ${s.firstOpen.status}">${s.firstOpen.status==="warn"?"Ajuste":"Pendente"}</span></div>` : (s.up.length?`<div>Todos os posts planejados estão aprovados.</div>`:"");
+  const planned = s.plannedUntil ? `<div>Planejado até <b>${dm(s.plannedUntil)}</b> · ${s.up.length} ${s.up.length===1?"post":"posts"} a partir de hoje${s.hiddenCount?` · ${s.hiddenCount} oculto${s.hiddenCount>1?"s":""} para o cliente`:""}</div>` : `<div>Nenhum post a partir de hoje.</div>`;
+  const counts = s.up.length ? `<div class="counts">${s.cnt.ok?`<span class="st ok">${s.cnt.ok} aprovado${s.cnt.ok>1?"s":""}</span>`:""}${s.cnt.pend?`<span class="st pend">${s.cnt.pend} pendente${s.cnt.pend>1?"s":""}</span>`:""}${s.cnt.warn?`<span class="st warn">${s.cnt.warn} com ajuste</span>`:""}</div>` : "";
+  // linha do tempo: 35 dias a partir de hoje
+  const byDay={}; s.vis.forEach(p=>{ (byDay[p.date] ||= []).push(p); });
+  const t0=parse(today); let cells="";
+  for (let i=0;i<35;i++){
+    const d=new Date(t0); d.setDate(d.getDate()+i); const k=iso(d), ps=byDay[k]||[];
+    const stc = ps.length ? (ps.some(p=>p.status==="warn")?"warn":ps.some(p=>p.status==="pend")?"pend":"ok") : "";
+    const we = d.getDay()===0||d.getDay()===6;
+    const m1 = (i===0||d.getDate()===1) ? ` m1" data-m="${MES[d.getMonth()]}` : "";
+    const tip = `${WD[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}`+(ps.length?": "+ps.map(p=>`${p.status==="ok"?"aprovado":p.status==="warn"?"ajuste":"pendente"} — ${p.title}`).join(" | "):"");
+    cells+=`<i class="${[stc,we&&!stc?"we":"",i===0?"today":"",ps.length>1?"many":""].filter(Boolean).join(" ")}${m1}" title="${esc(tip)}"></i>`;
+  }
+  return `<article class="card">
+    <div class="card-head"><img class="av" src="../${c.folder}/avatar.png" alt=""><div class="nm"><b>${esc(c.name)}</b><span>${esc(c.handle)}</span></div><a class="btn sm" href="${centralLink(c)}">Abrir central →</a></div>
+    <div class="cover"><span class="lbl">Aprovado até</span><span class="big mono">${big}</span>${coverTag(s)}</div>
+    <div class="facts">${fo}${planned}</div>
+    ${counts}
+    <div class="tl-wrap"><div class="tl" aria-label="Próximos 35 dias">${cells}</div>
+    <div class="tl-legend"><span style="--c:var(--ok)">aprovado</span><span style="--c:var(--pend)">pendente</span><span style="--c:var(--warn)">ajuste</span></div></div>
+  </article>`;
+}
+function renderFeed(){
+  const all=activity(), f=S.filter;
+  const list=all.filter(x=>f==="all"||x.type===f||(f==="warn"&&x.type==="warn")).slice(0,80);
+  const unread=all.filter(x=>String(x.e.at)>S.lastSeen).length;
+  $("#badge").hidden=!unread; $("#badge").textContent=unread>99?"99+":unread;
+  document.title = unread ? `(${unread}) Painel das centrais` : "Painel das centrais";
+  const verb = x => x.type==="ok"?`<span class="act-ok">aprovou</span>`:x.type==="warn"?`<span class="act-warn">pediu ajuste</span>`:x.type==="pend"?`<span class="act-pend">voltou para pendente</span>`:`<span class="act-com">comentou</span>`;
+  $("#items").innerHTML = list.length ? list.map(x=>{
+    const p=x.post, txt=x.e.kind==="comment"?x.e.text:"";
+    const where = p ? `${esc(x.c.name)} · ${wd(p.date)} ${dm(p.date)} · ${esc(p.title)}` : `${esc(x.c.name)} · post removido`;
+    const slide = x.e.kind==="comment" && x.e.of>1 ? ` · imagem ${(x.e.slide||0)+1}/${x.e.of}` : "";
+    return `<a class="item${String(x.e.at)>S.lastSeen?" unread":""}" href="${centralLink(x.c,x.e.post)}"><img class="av" src="../${x.c.folder}/avatar.png" alt=""><div>
+      <div class="l1"><b>${esc(x.e.name||"Cliente")}</b> ${verb(x)}</div>${txt?`<q>${esc(txt)}</q>`:""}
+      <div class="l2" title="${esc((p?p.title:""))}">${where}${slide} · ${ago(x.e.at)}</div></div></a>`;
+  }).join("") : `<div class="empty">${f==="all"?"Nenhuma ação de cliente ainda.":"Nada neste filtro."}</div>`;
+}
+
+/* ---------- avisos ---------- */
+function notifyNew(c,e){
+  if (!("Notification" in window) || Notification.permission!=="granted") return;
+  const post=postsOf(c).find(p=>p.id===e.post);
+  const what = e.kind==="comment" ? (e.ajuste?"pediu ajuste":"comentou") : (e.to==="ok"?"aprovou":e.to==="warn"?"pediu ajuste":"mudou o status");
+  const n=new Notification(`${c.name}: ${e.name||"Cliente"} ${what}`, {body:(e.kind==="comment"?`“${e.text}”\n`:"")+(post?`${dm(post.date)} · ${post.title}`:""), icon:`../${c.folder}/favicon.png`, tag:e.id});
+  n.onclick=()=>{ window.focus(); location.href=centralLink(c,e.post); };
+}
+function setupNotifButton(){
+  const b=$("#notif");
+  if (!("Notification" in window)){ b.hidden=true; return; }
+  const upd=()=>{ b.hidden = Notification.permission==="granted"; b.textContent = Notification.permission==="denied" ? "Avisos bloqueados no navegador" : "Ativar avisos do navegador"; b.disabled = Notification.permission==="denied"; };
+  upd(); b.onclick=async()=>{ try{ await Notification.requestPermission(); }catch{} upd(); if(Notification.permission==="granted") toast("Avisos ativados enquanto o painel estiver aberto."); };
+}
+
+/* ---------- tempo real ---------- */
+function subscribe(){
+  sb.channel("painel-equipe").on("postgres_changes",{event:"*",schema:"public",table:"docs"},p=>{
+    const row = p.new && Object.keys(p.new).length ? p.new : p.old;
+    if (!row || !S.db[row.central] || !COLS.includes(row.collection)) return;
+    if (p.eventType==="DELETE") delete S.db[row.central][row.collection][row.id];
+    else S.db[row.central][row.collection][row.id]=row.data;
+    if (p.eventType==="INSERT" && row.collection==="events" && isClient(row.data)) notifyNew(BY_KEY[row.central], row.data);
+    clearTimeout(subscribe.t); subscribe.t=setTimeout(render,150);
+  }).subscribe(st=>{ const l=$("#live"); S.live = st==="SUBSCRIBED"; l.classList.toggle("off",!S.live); l.textContent = S.live ? "Ao vivo" : (st==="CHANNEL_ERROR"||st==="TIMED_OUT") ? "Sem conexão em tempo real" : "Conectando…"; });
+}
+
+/* ---------- login e início ---------- */
+function showGate(title, text, form=true){
+  $("#gate").hidden=false; $("#app").hidden=true; $("#bell").hidden=true;
+  $("#gate-title").textContent=title; $("#gate-text").textContent=text; $("#login-form").hidden=!form;
+}
+$("#login-form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const email=$("#login-email").value.trim(), msg=$("#login-msg"), send=$("#login-send");
+  if (!/^\S+@\S+\.\S+$/.test(email)){ msg.textContent="Digite um e-mail válido."; msg.hidden=false; return; }
+  send.disabled=true; msg.textContent="Enviando…"; msg.hidden=false;
+  try { const {error}=await sb.auth.signInWithOtp({email, options:{emailRedirectTo:location.href.split("#")[0], shouldCreateUser:true}}); if (error) throw error;
+        msg.textContent=`Link enviado para ${email}. Abra o e-mail neste navegador e clique no link.`; }
+  catch { msg.textContent="Não foi possível enviar o link agora. Tente de novo em alguns minutos."; }
+  send.disabled=false;
+});
+$("#logout").onclick=async()=>{ try{ await sb.auth.signOut(); }catch{} location.reload(); };
+$("#chips").addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; S.filter=b.dataset.f; ls.set("painel:filtro",S.filter); document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b)); renderFeed(); });
+$("#mark-read").onclick=()=>{ S.lastSeen=new Date().toISOString(); ls.set("painel:lido",S.lastSeen); renderFeed(); };
+$("#bell").onclick=()=>{ $("#feed").scrollIntoView({behavior:"smooth",block:"start"}); };
+
+async function boot(){
+  if (!CFG.supabaseUrl){ showGate("Configuração ausente","Não encontrei a configuração do banco (config.js).",false); return; }
+  const {data:{session}} = await sb.auth.getSession();
+  if (!session){ showGate("Entrar como equipe","Digite seu e-mail da equipe. Você recebe um link de acesso; abra o link neste mesmo navegador."); return; }
+  let team=null; try { const {data}=await sb.rpc("meu_cadastro_equipe"); team=data&&data[0]; } catch {}
+  if (!team){ showGate("Acesso só para a equipe",`O e-mail ${session.user.email} não está cadastrado na equipe.`,false); $("#who").hidden=false; $("#who-name").textContent=session.user.email; return; }
+  $("#gate").hidden=true; $("#app").hidden=false; $("#bell").hidden=false; $("#who").hidden=false; $("#who-name").textContent=team.nome||session.user.email;
+  document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===S.filter));
+  setupNotifButton();
+  try { await Promise.all([loadStatic(), loadDB()]); }
+  catch { $("#cards").innerHTML=`<div class="loading">Não foi possível carregar os dados agora. Recarregue a página.</div>`; return; }
+  render(); subscribe();
+  setInterval(()=>{ renderFeed(); }, 60000);                       // atualiza os "há X min"
+  let day=iso(new Date()); setInterval(()=>{ if (iso(new Date())!==day){ day=iso(new Date()); render(); } }, 300000);  // virada do dia
+}
+sb.auth.onAuthStateChange(ev=>{ if (ev==="SIGNED_IN" && !S.booted){ S.booted=true; boot(); } });
+setTimeout(()=>{ if(!S.booted){ S.booted=true; boot(); } }, 50);
+</script>
+</body>
+</html>
