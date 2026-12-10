@@ -429,6 +429,21 @@ body{letter-spacing:-.003em}
 .strip button.has-cap{position:relative}
 .strip button.has-cap::after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1.5px var(--surface)}
 
+/* ===== estado de publicação ===== */
+.card.is-dropped{opacity:.55} .card.is-dropped .t{text-decoration:line-through}
+.st.drop{color:var(--muted);background:transparent;box-shadow:inset 0 0 0 1px var(--line-strong)}
+.st.pubd{color:#fff;background:var(--blue)}
+.pill.pubd{background:var(--blue);color:#fff}
+.pubseg{display:inline-flex;gap:2px;background:var(--sunken);border-radius:999px;padding:2px;flex-wrap:wrap}
+.pubseg button{border:0;background:transparent;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}
+.pubseg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pubseg button[data-pub="published"][aria-pressed="true"]{color:var(--accent)}
+.pubseg button[data-pub="dropped"][aria-pressed="true"]{color:var(--warn)}
+.pubseg button:disabled{cursor:default;opacity:.6}
+.puburl{display:block;margin-top:6px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:6px 9px;font:inherit;font-size:13px}
+.publink{font-size:12.5px;color:var(--accent);margin-left:6px}
+#d-pub-dt{align-self:start;padding-top:5px}
+
 /* ===== versão escura (automática quando o aparelho está no modo escuro) — mesma paleta ===== */
 @media (prefers-color-scheme:dark){
   :root{
@@ -604,6 +619,7 @@ body{letter-spacing:-.003em}
           <dt>Formato</dt><dd id="d-format"></dd>
           <dt>Status</dt><dd id="d-status"></dd>
           <dt id="d-vis-dt" hidden>Cliente</dt><dd id="d-vis" hidden></dd>
+          <dt id="d-pub-dt" hidden>Publicação</dt><dd id="d-pub" hidden></dd>
         </dl>
         <div id="d-owner" hidden></div>
         <div class="imgtools" id="d-imgtools" hidden>
@@ -822,6 +838,20 @@ async function saveSlideCap(id, key, text, label){
   else { await DB.collection("slidecaps").doc(id).delete(); delete S.shared.slidecaps[id]; }
   await addEvent({post:id, kind:"edited", note:(text?"legenda ":"legenda removida ")+label});
 }
+/* estado de publicação (coleção "outcome"; todos leem, só a equipe grava) */
+function outcomeOf(id){ const o=((S.shared&&S.shared.outcome)||{})[id]; return o&&(o.state==="dropped"||o.state==="published")?o:null; }
+function isDropped(id){ const o=outcomeOf(id); return !!o&&o.state==="dropped"; }
+async function setOutcome(id, state, url){
+  if (!S.canEditText || !DB) return;
+  const prev=outcomeOf(id);
+  try {
+    if (!state){ await DB.collection("outcome").doc(id).delete(); delete S.shared.outcome[id]; }
+    else { const d={state, at:new Date().toISOString(), uid:(S.me&&S.me.id)||null, url:url||null, by:"manual"}; await DB.collection("outcome").doc(id).set(d); S.shared.outcome[id]=d; }
+    if ((prev&&prev.state)!==(state||undefined)) await addEvent({post:id, kind:"edited", note: state==="published"?"marcado como publicado":state==="dropped"?"marcado como não será publicado":"publicação prevista"});
+    toast(state==="published"?(url?"Link do post salvo.":"Marcado como publicado."):state==="dropped"?"Não será publicado: o post saiu do feed.":"Publicação prevista.");
+  } catch(err){ toast("Não foi possível alterar agora. Tente de novo."); }
+  renderAll();
+}
 function findPost(id){ return allPosts().find(p=>p.id===id); }
 function coverHTML(p, attrs){ const s=p.imgs[0]; if (!s) return ""; return isVid(p,s) ? `<video src="${s}#t=0.1" muted playsinline preload="metadata" ${attrs||""}></video>` : `<img src="${s}" alt="" loading="lazy" ${attrs||""}>`; }
 function slidesOf(p){ const sl=p.imgs.map(src=>({type:isVid(p,src)?"video":"img",src})); if (p.video) sl.push({type:"video",src:p.video}); return sl.length?sl:[{type:"none"}]; }
@@ -880,7 +910,7 @@ const ls = { get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ re
 /* ================= estado ================= */
 // shared: o que veio do banco compartilhado. local: ações deste navegador ainda não gravadas no compartilhado.
 const S = {
-  shared:{posts:{}, events:{}, custom:{}, captions:{}, media:{}, resolved:{}, hidden:{}, slidecaps:{}}, canEditText:false, capEdit:null, imgEdit:null,
+  shared:{posts:{}, events:{}, custom:{}, captions:{}, media:{}, resolved:{}, hidden:{}, slidecaps:{}, outcome:{}}, canEditText:false, capEdit:null, imgEdit:null,
   local: ls.get(PLAN.key+":pending") || {posts:{}, events:{}},
   mode:"connecting",   // connecting | live | local
   canWrite:false, isOwner:false, canAdd:false, me:{id:null}, profiles:{},
@@ -905,11 +935,12 @@ function allEvents(){
 }
 function eventsFor(id){ return allEvents().filter(e=>e.post===id); }
 function ordered(){
-  return allPosts().map(p=>({...p, st:postState(p.id)}))
+  let k=0;
+  return allPosts().map(p=>{ const o=outcomeOf(p.id); return {...p, st:postState(p.id), dropped:!!(o&&o.state==="dropped"), published:!!(o&&o.state==="published")}; })
     .sort((a,b)=> a.st.date.localeCompare(b.st.date) || a.n-b.n)
-    .map((p,i)=>({...p, ord:i+1}));
+    .map(p=>({...p, ord:p.dropped?null:++k}));
 }
-function counts(){ const l=allPosts(); const c={all:l.length,pend:0,ok:0,warn:0}; l.forEach(p=>c[postState(p.id).status]++); return c; }
+function counts(){ const l=allPosts().filter(p=>!isDropped(p.id)); const c={all:l.length,pend:0,ok:0,warn:0}; l.forEach(p=>c[postState(p.id).status]++); return c; }
 function passes(st){ return S.filter==="all" || st.status===S.filter; }
 function authorOf(e){
   if (e.name) return e.name;
@@ -1006,19 +1037,19 @@ function renderCal(){
 function cardHTML(p){
   const st=STATUS[p.st.status], nc=eventsFor(p.id).filter(e=>e.kind==="comment").length;
   const flags = S.isOwner && openFlagsOf(p).length ?`<span class="flag" title="Pendência interna">!</span>` : "";
-  return `<div class="card${p.hidden?" is-hidden":""}" role="button" tabindex="0" draggable="true" data-id="${p.id}" aria-label="Post ${p.ord}, ${esc(p.title)}, ${st.label}${p.hidden?", oculto para o cliente":""}">
+  return `<div class="card${p.hidden?" is-hidden":""}${p.dropped?" is-dropped":""}" role="button" tabindex="0" draggable="true" data-id="${p.id}" aria-label="Post ${p.ord}, ${esc(p.title)}, ${st.label}${p.hidden?", oculto para o cliente":""}">
     ${flags}
-    <div class="row1">${IG}<span class="ord">#${p.ord}</span>${p.time?`<span class="time">${esc(p.time)}</span>`:""}${nc?`<span class="cm">${CM}${nc}</span>`:""}${p.hidden?`<span class="hid" title="Oculto para o cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c5 0 9 4.5 10 7a13.2 13.2 0 0 1-3.2 4.3"/><path d="M6.6 6.6A13.4 13.4 0 0 0 2 12c1 2.5 5 7 10 7a10.6 10.6 0 0 0 5.4-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>`:""}<span class="st ${st.cls}">${st.label}</span></div>
+    <div class="row1">${IG}<span class="ord">#${p.ord??"–"}</span>${p.time?`<span class="time">${esc(p.time)}</span>`:""}${nc?`<span class="cm">${CM}${nc}</span>`:""}${p.hidden?`<span class="hid" title="Oculto para o cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c5 0 9 4.5 10 7a13.2 13.2 0 0 1-3.2 4.3"/><path d="M6.6 6.6A13.4 13.4 0 0 0 2 12c1 2.5 5 7 10 7a10.6 10.6 0 0 0 5.4-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>`:""}${p.dropped?`<span class="st drop">Não será publicado</span>`:p.published?`<span class="st pubd">Publicado</span>`:`<span class="st ${st.cls}">${st.label}</span>`}</div>
     <div class="row2">${p.imgs[0]?coverHTML(p,'draggable="false"'):`<span class="ph" style="width:38px;height:38px;border-radius:5px;flex:none">—</span>`}<span class="t">${p.custom?`<span class="manual">manual</span> `:""}${p.format==="Reel"?"Reel · ":""}${esc(p.title)}</span></div>
   </div>`;
 }
 
 /* ---- feed ---- */
 function renderFeed(){
-  const list=ordered().slice().reverse();
+  const list=ordered().filter(p=>!p.dropped).slice().reverse();
   $("#grid").innerHTML = list.map(p=>{
     const st=p.st, nc=eventsFor(p.id).filter(e=>e.kind==="comment").length;
-    const pill = st.status==="ok" ? `<span class="pill ok">✓ Aprovado</span>` : st.status==="warn" ? `<span class="pill warn">Ajustes</span>` : `<span class="pill">Pendente</span>`;
+    const pill = p.published ? `<span class="pill pubd">Publicado</span>` : st.status==="ok" ? `<span class="pill ok">✓ Aprovado</span>` : st.status==="warn" ? `<span class="pill warn">Ajustes</span>` : `<span class="pill">Pendente</span>`;
     return `<button type="button" class="tile${passes(st)?"":" dim"}${p.hidden?" is-hidden":""}" data-id="${p.id}" aria-label="Post ${p.ord}, ${fmtDate(st.date)}, ${STATUS[st.status].label}">
       ${p.imgs[0]?coverHTML(p):`<span class="ph">Sem arte</span>`}
       <span class="num">${p.ord} · ${fmtDate(st.date)}</span>${p.format==="Reel"?REEL:p.imgs.length>1?MULTI:""}
@@ -1051,7 +1082,7 @@ function renderDetail(fresh){
   renderSlideCap(p, cur, n);
   const nVid=p.imgs.filter(s=>isVid(p,s)).length, nImg=p.imgs.length-nVid;
   const desc = p.format==="Reel" ? `capa + ${p.video?"vídeo":"vídeo pendente"}` : [nImg?`${nImg} ${nImg===1?"imagem":"imagens"}`:"", nVid?`${nVid} ${nVid===1?"vídeo":"vídeos"}`:""].filter(Boolean).join(" e ") || "sem arte";
-  $("#d-eyebrow").textContent=`Post ${p.ord} de ${list.length} · ${fmtLabel(p)} · ${desc}${p.custom?" · adicionado manualmente":""}`;
+  $("#d-eyebrow").textContent=`${p.ord?`Post ${p.ord} de ${list.filter(x=>!x.dropped).length}`:"Não será publicado"} · ${fmtLabel(p)} · ${desc}${p.custom?" · adicionado manualmente":""}`;
   $("#d-title").textContent=p.title;
   const di=$("#d-date"); if (document.activeElement!==di) di.value=st.date;
   di.disabled = false;
@@ -1067,6 +1098,16 @@ function renderDetail(fresh){
   $("#d-status").innerHTML = `<span class="status-badge st ${s.cls}">${s.label}</span>`;
   { const vd=$("#d-vis"), vt=$("#d-vis-dt"); vd.hidden=vt.hidden=!S.isOwner;
     if (S.isOwner){ const hid=isHidden(p.id); vd.innerHTML=`<label class="vis-toggle" title="Só a equipe vê este controle"><input type="checkbox" id="d-vis-cb"${hid?"":" checked"}${S.mode==="live"?"":" disabled"}><span class="${hid?"off":""}">${hid?"Oculto para o cliente":"Visível para o cliente"}</span></label>`; } }
+  { const pd=$("#d-pub"), pt=$("#d-pub-dt"), o=outcomeOf(p.id), can=!!S.canEditText;
+    pd.hidden=pt.hidden=!(can||o);
+    if (can){ const v=o?o.state:"", off=S.mode==="live"?"":" disabled";
+      pd.innerHTML=`<div class="pubseg" role="group" aria-label="Publicação">${[["","Prevista"],["published","Publicado"],["dropped","Não será publicado"]].map(([k,l])=>`<button type="button" data-pub="${k}" aria-pressed="${v===k}"${off}>${l}</button>`).join("")}</div>`
+        + (v==="published" ? `<input type="url" id="d-pub-url" class="puburl" placeholder="Link do post no Instagram (opcional)" value="${esc(o.url||"")}"${off}>` : "")
+        + (v==="published" && o.url ? `<a class="publink" href="${esc(o.url)}" target="_blank" rel="noopener">abrir no Instagram</a>` : "");
+    } else if (o){
+      pd.innerHTML = o.state==="published" ? `<span class="status-badge st pubd">Publicado</span>${o.url?`<a class="publink" href="${esc(o.url)}" target="_blank" rel="noopener">ver no Instagram</a>`:""}` : `<span class="status-badge st drop">Não será publicado</span>`;
+    }
+    const dr=!!(o&&o.state==="dropped"); $("#b-ok").disabled=dr; $("#b-warn").disabled=dr; }
   // flags internas
   const fl=$("#d-flags");
   const pf=flagsOf(p);
@@ -1256,7 +1297,7 @@ async function resolveProfiles(){
 
 /* ================= resumo / exportação / importação ================= */
 function summaryText(){
-  const list=ordered(), c=counts();
+  const list=ordered().filter(p=>!p.dropped), c=counts();
   const L=[];
   const line=p=>`• Post ${p.ord} (${fmtDate(p.st.date)}${p.time?" "+p.time:""}) · ${p.format==="Reel"?"Reel · ":""}${p.title}`;
   L.push(`REVISÃO · ${PLAN.client} (${PLAN.handle}) · Feed Instagram`);
@@ -1365,7 +1406,7 @@ function renderInternal(){
   box.hidden=false;
   const list=ordered();
   const today=ymd(new Date());
-  const past=list.filter(p=>p.st.date<today && p.st.status!=="ok");
+  const past=list.filter(p=>p.st.date<today && p.st.status!=="ok" && !p.dropped && !p.published);
   // cada pendência tem uma chave estável (escopo + texto); a resolução fica no banco (coleção "resolved")
   const gen=GENERAL_FLAGS.map(f=>({k:flagKey("g",f), html:f}));
   if (past.length) gen.unshift({k:"g-past", html:`<b>Datas já passadas:</b> hoje (${fmtDate(today)}) ${past.length===1?"o post":"os posts"} ${past.map(p=>p.ord).join(", ")} ${past.length===1?"está":"estão"} com data anterior e ainda sem aprovação. Confirmar se já foram ao ar ou se o calendário precisa ser remanejado.`});
@@ -1471,6 +1512,8 @@ function bind(){
     $("#sc-save").onclick=()=>save($("#sc-input").value.trim());
     $("#sc-del").onclick=()=>save("");
   }
+  $("#d-pub").addEventListener("click",e=>{ const b=e.target.closest("[data-pub]"); if(!b||b.disabled||!S.openId) return; const k=b.dataset.pub||null, o=outcomeOf(S.openId); if((o?o.state:null)===k) return; setOutcome(S.openId, k, k==="published"&&o&&o.url?o.url:null); });
+  $("#d-pub").addEventListener("change",e=>{ if(e.target.id!=="d-pub-url"||!S.openId) return; const v=e.target.value.trim(); if(v && !/^https?:\/\//i.test(v)){ toast("Cole o link completo, começando com https://"); return; } setOutcome(S.openId,"published",v||null); });
   $("#d-statusline").addEventListener("click",async e=>{ if(e.target.id==="b-reset"){ await setStatus("pend"); toast("Post voltou para pendente."); }});
   $("#d-send").onclick=async()=>{
     if(!needName()) return;
@@ -1874,12 +1917,13 @@ async function connect(){
   }
   $("#btn-add").hidden = !S.canAdd;
   try { ARTI = await use("artifact"); } catch { ARTI=null; }
-  let got=0; const seen=new Set(); const ready=k=>{ if(seen.has(k)) return; seen.add(k); if(++got===7){ if (!S.navigated){ goLatestMonth(); renderCal(); } openFromURL(); if (S.canWrite){ setMode("live"); flushLocal(); } else setMode("local","noperm"); } };
+  let got=0; const seen=new Set(); const ready=k=>{ if(seen.has(k)) return; seen.add(k); if(++got===8){ if (!S.navigated){ goLatestMonth(); renderCal(); } openFromURL(); if (S.canWrite){ setMode("live"); flushLocal(); } else setMode("local","noperm"); } };
   DB.collection("custom").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]={...d.data(), id:d.id}; }); S.shared.custom=m; ready("custom"); renderAll(); }, err=>{ setMode("local","error"); });
   DB.collection("captions").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.captions=m; ready("captions"); renderAll(); }, err=>{ setMode("local","error"); });
   DB.collection("media").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.media=m; ready("media"); renderAll(); }, err=>{ setMode("local","error"); });
   // resoluções das pendências internas: só o dono vê o painel; fora da contagem de conexão
   if (S.isOwner) DB.collection("resolved").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.resolved=m; renderAll(); resolveProfiles(); }, ()=>{});
+  DB.collection("outcome").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.outcome=m; ready("outcome"); renderAll(); }, ()=>{ ready("outcome"); });
   DB.collection("slidecaps").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.slidecaps=m; ready("slidecaps"); renderAll(); }, ()=>{ ready("slidecaps"); });
   DB.collection("hidden").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.hidden=m; S.hidLoaded=true; ready("hidden"); renderAll(); }, ()=>{ S.hidLoaded=true; ready("hidden"); renderAll(); });
   DB.collection("posts").onSnapshot(snap=>{ const m={}; snap.docs.forEach(d=>{ if(d.exists) m[d.id]=d.data(); }); S.shared.posts=m; ready("posts"); renderAll(); }, err=>{ setMode("local","error"); });

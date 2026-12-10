@@ -233,7 +233,7 @@ const CLIENTS = [
   {folder:"std45",           key:"std45",               name:"Studio 45",       handle:"@std45"},
 ];
 const BY_KEY = Object.fromEntries(CLIENTS.map(c=>[c.key,c]));
-const COLS = ["posts","custom","events","hidden","captions"];
+const COLS = ["posts","custom","events","hidden","captions","outcome"];
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -287,11 +287,12 @@ function postsOf(c){
   return base.concat(cus).map(p=>{
     const s=D.posts[p.id]||{}, cap=D.captions[p.id];
     const pt=(cap&&typeof cap.pt==="string")?cap.pt:p.pt;
-    return {...p, date:(s.date&&/^\d{4}-\d{2}-\d{2}$/.test(s.date))?s.date:p.date, status:["ok","warn","pend"].includes(s.status)?s.status:"pend", title:titleOf(pt), hidden:!!(D.hidden[p.id]&&D.hidden[p.id].hidden)};
+    const o=D.outcome[p.id]||{}, published=o.state==="published", dropped=o.state==="dropped";
+    return {...p, date:(s.date&&/^\d{4}-\d{2}-\d{2}$/.test(s.date))?s.date:p.date, status:published?"ok":["ok","warn","pend"].includes(s.status)?s.status:"pend", title:titleOf(pt), hidden:!!(D.hidden[p.id]&&D.hidden[p.id].hidden), published, dropped};
   }).sort((a,b)=>a.date.localeCompare(b.date)||a.n-b.n);
 }
 function summaryOf(c){
-  const today=iso(new Date()), all=postsOf(c), vis=all.filter(p=>!p.hidden);
+  const today=iso(new Date()), all=postsOf(c), vis=all.filter(p=>!p.hidden&&!p.dropped);
   const up=vis.filter(p=>p.date>=today);
   let approvedUntil=null, firstOpen=null;
   for (const p of up){ if (p.status==="ok") approvedUntil=p.date; else { firstOpen=p; break; } }
@@ -356,7 +357,7 @@ function cardHTML(c,s,today){
     const stc = ps.length ? (ps.some(p=>p.status==="warn")?"warn":ps.some(p=>p.status==="pend")?"pend":"ok") : "";
     const we = d.getDay()===0||d.getDay()===6;
     const m1 = (i===0||d.getDate()===1) ? ` m1" data-m="${MES[d.getMonth()]}` : "";
-    const tip = `${WD[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}`+(ps.length?": "+ps.map(p=>`${p.status==="ok"?"aprovado":p.status==="warn"?"ajuste":"pendente"} — ${p.title}`).join(" | "):"");
+    const tip = `${WD[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}`+(ps.length?": "+ps.map(p=>`${p.published?"publicado":p.status==="ok"?"aprovado":p.status==="warn"?"ajuste":"pendente"} — ${p.title}`).join(" | "):"");
     cells+=`<i class="${[stc,we&&!stc?"we":"",i===0?"today":"",ps.length>1?"many":""].filter(Boolean).join(" ")}${m1}" title="${esc(tip)}"></i>`;
   }
   return `<article class="card">
