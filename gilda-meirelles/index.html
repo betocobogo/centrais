@@ -444,6 +444,9 @@ body{letter-spacing:-.003em}
 .publink{font-size:12.5px;color:var(--accent);margin-left:6px}
 #d-pub-dt{align-self:start;padding-top:5px}
 
+/* ===== copiar legenda ===== */
+.captools-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+
 /* ===== versão escura (automática quando o aparelho está no modo escuro) — mesma paleta ===== */
 @media (prefers-color-scheme:dark){
   :root{
@@ -640,7 +643,7 @@ body{letter-spacing:-.003em}
         <div class="caption-box">
           <div class="caption-head">
             <span class="eyebrow">Legenda <span class="edtag" id="d-edtag" hidden>Editada</span></span>
-            <div id="d-captools" hidden><button class="btn sm" type="button" id="cap-edit">Editar legenda</button></div>
+            <div class="captools-row"><button class="btn sm" type="button" id="cap-copy" title="Copiar a legenda para a área de transferência">Copiar legenda</button><div id="d-captools" hidden><button class="btn sm" type="button" id="cap-edit">Editar legenda</button></div></div>
           </div>
           <div class="caption" id="d-caption"></div>
           <div class="capedit" id="d-capedit" hidden>
@@ -1173,6 +1176,7 @@ function renderCaptionTools(p){
   const editing = can && S.capEdit===p.id, box=$("#d-capedit");
   $("#d-captools").hidden = !can || editing;
   $("#d-caption").hidden = editing;
+  $("#cap-copy").hidden = editing || !String(p.pt||"").trim();
   if (editing){
     if (box.hidden || box.dataset.id!==p.id){ box.dataset.id=p.id; $("#cap-text").value=p.pt; box.hidden=false; }
     $("#cap-restore").hidden = !p.edited;
@@ -1484,6 +1488,14 @@ function bind(){
   $("#b-ok").onclick=async()=>{ if(!needName()) return; const st=postState(S.openId).status; if(st==="ok") return; S.composeMode="comment"; await setStatus("ok"); toast("Post aprovado."); };
   $("#b-warn").onclick=()=>{ S.composeMode="ajuste"; renderDetail(); $("#d-text").focus(); };
   $("#d-cancel").onclick=()=>{ S.composeMode="comment"; renderDetail(); };
+  $("#cap-copy").onclick=async()=>{
+    const p=findPost(S.openId); if(!p) return; const text=String(p.pt||"");
+    let ok=await copyText(text);
+    if (!ok){ try { const t=document.createElement("textarea"); t.value=text; t.setAttribute("readonly",""); t.style.position="fixed"; t.style.opacity="0"; document.body.appendChild(t); t.select(); ok=document.execCommand("copy"); t.remove(); } catch {} }
+    const b=$("#cap-copy");
+    if (ok){ b.textContent="Copiada ✓"; clearTimeout(b._t); b._t=setTimeout(()=>{ b.textContent="Copiar legenda"; },1600); toast("Legenda copiada."); }
+    else toast("Não foi possível copiar. Selecione o texto da legenda e copie manualmente.");
+  };
   $("#cap-edit").onclick=()=>{ S.capEdit=S.openId; renderDetail(); setTimeout(()=>$("#cap-text").focus(),0); };
   $("#cap-cancel").onclick=()=>{ S.capEdit=null; renderDetail(); };
   $("#cap-save").onclick=()=>saveCaption($("#cap-text").value);
