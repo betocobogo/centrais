@@ -745,6 +745,199 @@ body{letter-spacing:-.003em}
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
+
+<style id="liquid-glass">
+/* ===== liquid glass — superfícies translúcidas sobre fundo desfocado (paleta Cobogó) ===== */
+:root{
+  --g-bg:rgba(255,255,255,.50); --g-strong:rgba(255,255,255,.74); --g-border:rgba(255,255,255,.80);
+  --g-line:rgba(22,32,48,.08); --g-line2:rgba(22,32,48,.14);
+  --g-card:rgba(255,255,255,.70); --g-card-h:rgba(255,255,255,.92); --g-sel:rgba(255,255,255,.96);
+  --g-btn:rgba(255,255,255,.58); --g-btn-h:rgba(255,255,255,.86); --g-input:rgba(255,255,255,.66);
+  --g-dark:rgba(14,18,26,.42); --g-overlay:rgba(24,34,50,.20);
+  --g-blur:blur(22px) saturate(170%); --g-blur-xl:blur(40px) saturate(185%);
+  --g-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 .5px rgba(22,32,48,.06),0 12px 34px -12px rgba(22,38,66,.22);
+  --g-shadow-sm:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(22,32,48,.06),0 4px 12px -6px rgba(22,38,66,.18);
+  --g-primary:rgba(10,12,16,.86); --g-primary-ink:#fff;
+  --g-r:26px;
+  --g-scene:
+    radial-gradient(60vmax 48vmax at 6% -4%,rgba(32,94,201,.22),transparent 62%),
+    radial-gradient(46vmax 40vmax at 96% 6%,rgba(232,229,225,.95),transparent 60%),
+    radial-gradient(52vmax 46vmax at 88% 100%,rgba(50,116,74,.15),transparent 62%),
+    radial-gradient(44vmax 36vmax at 4% 100%,rgba(234,151,66,.12),transparent 62%),
+    linear-gradient(165deg,#EEF2F6 0%,#E1E7EE 52%,#ECEAE6 100%);
+  --g-base:#E6EBF0;
+}
+@media (prefers-color-scheme:dark){:root{
+  --g-bg:rgba(36,40,50,.46); --g-strong:rgba(30,34,43,.74); --g-border:rgba(255,255,255,.12);
+  --g-line:rgba(255,255,255,.07); --g-line2:rgba(255,255,255,.13);
+  --g-card:rgba(48,53,64,.62); --g-card-h:rgba(62,68,80,.78); --g-sel:rgba(255,255,255,.16);
+  --g-btn:rgba(255,255,255,.08); --g-btn-h:rgba(255,255,255,.15); --g-input:rgba(0,0,0,.22);
+  --g-dark:rgba(0,0,0,.45); --g-overlay:rgba(0,0,0,.42);
+  --g-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 .5px rgba(0,0,0,.4),0 16px 40px -14px rgba(0,0,0,.7);
+  --g-shadow-sm:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 6px 16px -8px rgba(0,0,0,.6);
+  --g-primary:rgba(232,229,225,.92); --g-primary-ink:#000;
+  --g-scene:
+    radial-gradient(60vmax 48vmax at 6% -4%,rgba(32,94,201,.38),transparent 62%),
+    radial-gradient(46vmax 40vmax at 96% 6%,rgba(232,229,225,.08),transparent 60%),
+    radial-gradient(52vmax 46vmax at 88% 100%,rgba(50,116,74,.22),transparent 62%),
+    radial-gradient(44vmax 36vmax at 4% 100%,rgba(234,151,66,.12),transparent 62%),
+    linear-gradient(165deg,#0D1118 0%,#0A0D13 55%,#100F0D 100%);
+  --g-base:#0B0E14;
+}}
+html{background:var(--g-base)}
+body{background:transparent!important;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--g-scene);pointer-events:none}
+.g-glass{background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-border);box-shadow:var(--g-shadow)}
+
+:root{
+  --surface:var(--g-card); --sunken:rgba(255,255,255,.42); --bg:rgba(255,255,255,.34);
+  --line:var(--g-line); --line-strong:var(--g-line2); --overlay:var(--g-overlay);
+  --shadow:var(--g-shadow-sm);
+}
+@media (prefers-color-scheme:dark){:root{ --surface:var(--g-card); --sunken:rgba(255,255,255,.07); --bg:rgba(0,0,0,.18); --line:var(--g-line); --line-strong:var(--g-line2); --overlay:var(--g-overlay); --shadow:var(--g-shadow-sm) }}
+
+/* superfícies de vidro */
+.top>.wrap,.tabs,.filters,.seg,.cal,.feed,.internal,.notice,.sync{
+  background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  border:1px solid var(--g-border);box-shadow:var(--g-shadow)}
+
+/* cabeçalho flutuante */
+.top{background:transparent!important;border-bottom:0;position:relative;z-index:30}
+.top>.wrap{max-width:1328px;width:calc(100% - 2*max(16px,env(safe-area-inset-left,0px)));margin:16px auto 0;padding:16px 18px 16px 20px;border-radius:var(--g-r)}
+.client h1{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.client .sub{font-size:13px}
+.avatar{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 4px 14px -4px rgba(0,0,0,.25)!important}
+
+/* botões em pílula de vidro */
+.btn,.addbtn,.namebox,.iconbtn{background:var(--g-btn);border:1px solid var(--g-border);box-shadow:var(--g-shadow-sm);color:var(--ink);border-radius:999px}
+.btn:hover,.addbtn:hover,.iconbtn:hover{background:var(--g-btn-h);border-color:var(--g-border)}
+.btn{padding:8px 15px}
+.btn.sm{padding:5px 12px}
+.btn.primary{background:var(--g-primary);border-color:rgba(255,255,255,.18);color:var(--g-primary-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px -8px rgba(0,0,0,.45)}
+.btn.primary:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.btn[disabled]{opacity:.5}
+.iconbtn{width:34px;height:34px;color:var(--ink)}
+.namebox{padding-left:14px}
+.namebox input::placeholder{color:var(--faint)}
+.addbtn{color:var(--ink)}
+.menu{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:18px;box-shadow:var(--g-shadow);padding:6px}
+.menu button{border-radius:12px}
+.menu button:hover{background:var(--g-sel)}
+
+/* barra: abas, filtros e segmentos em cápsulas */
+.bar .wrap{padding-block:18px 10px}
+.tabs,.seg,.filters{border-radius:999px;padding:4px;gap:2px}
+.filters{display:inline-flex}
+.tabs button,.seg button,.chip{border:0;background:transparent;border-radius:999px;color:var(--muted);box-shadow:none}
+.tabs button{padding:7px 16px}
+.chip{padding:6px 12px 6px 10px}
+.chip:hover,.tabs button:hover,.seg button:hover{background:rgba(255,255,255,.35);color:var(--ink)}
+.tabs button[aria-selected="true"],.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--g-sel);color:var(--ink);font-weight:500;box-shadow:0 1px 3px rgba(22,32,48,.10),0 0 0 .5px rgba(22,32,48,.05)}
+.chip[aria-pressed="true"] b{color:var(--muted);opacity:1}
+.sync{border-radius:999px;padding:6px 12px}
+
+/* avisos e painel interno */
+.notice,.internal{border-radius:20px}
+.notice.local,.internal,.intflags{background:color-mix(in srgb,var(--orange) 13%,var(--g-bg));border-color:color-mix(in srgb,var(--orange) 30%,var(--g-border))}
+.intflags{border-radius:16px;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.rbtn{border-radius:999px;background:var(--g-btn);border-color:var(--g-border)}
+
+/* calendário */
+.cal-toolbar{gap:10px 12px;padding:14px 0}
+.cal-title{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.cal{border-radius:var(--g-r);overflow:hidden}
+.cal-head{border-bottom:1px solid var(--g-line)}
+.cal-head div{padding:12px 12px 10px}
+.day{border-color:var(--g-line);background:transparent;padding:7px}
+.day.out{background:rgba(255,255,255,.16)}
+.day.drop{background:color-mix(in srgb,var(--blue) 12%,transparent);box-shadow:inset 0 0 0 2px var(--blue)}
+.dnum{border-radius:999px;padding:2px 7px}
+.day.today .dnum{background:var(--g-primary);color:var(--g-primary-ink)}
+.card{background:var(--g-card);border:1px solid var(--g-border);border-radius:14px;box-shadow:var(--g-shadow-sm);transition:background .15s,transform .15s,box-shadow .15s}
+.card:hover{background:var(--g-card-h);border-color:var(--g-border);transform:translateY(-1px);box-shadow:var(--g-shadow)}
+.card img,.card video,.card .ph{border-radius:9px!important}
+.st,.card .st{border-radius:999px;padding:1px 7px}
+.st.pend{background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 .5px var(--g-line2)}
+.card .flag{border-color:rgba(255,255,255,.9)}
+.cal-hint{color:var(--muted)}
+
+/* feed */
+.feed{border-radius:30px;overflow:hidden}
+.ig-head{padding:24px 22px 16px}
+.ig-tabs{border-top:1px solid var(--g-line)}
+.grid{gap:4px;padding:0 6px 6px}
+.tile{border-radius:12px;background:rgba(255,255,255,.3)}
+.tile .num,.count,.lowres,.th .ix,.th .vb{background:var(--g-dark);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);border:1px solid rgba(255,255,255,.22);border-radius:999px;color:#fff}
+.pill{-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);border:1px solid rgba(255,255,255,.4)}
+.pill:not(.ok):not(.warn):not(.flag):not(.dark):not(.pubd){background:rgba(255,255,255,.72);color:#111}
+.pill.dark{background:var(--g-dark)}
+.feed-note{border-top:1px solid var(--g-line)}
+
+/* detalhe do post */
+.modal,.dlg{background:var(--g-overlay);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+.sheet{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:32px;box-shadow:var(--g-shadow),0 40px 90px -30px rgba(10,20,40,.45)}
+.art{background:rgba(255,255,255,.22);border-right:1px solid var(--g-line)}
+.stage img{border-radius:12px}
+.stage video{border-radius:12px}
+.navb{background:var(--g-btn-h);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-border);box-shadow:var(--g-shadow-sm);color:var(--ink)}
+.dots i.on{background:var(--ink)}
+.strip button{border-radius:11px}
+.strip button[aria-current="true"]{border-color:var(--ink)}
+.side-head,.side-foot{border-color:var(--g-line);background:transparent}
+.side-head h2{font-size:18px;font-weight:500;letter-spacing:-.015em}
+.caption-box,.slidecap{background:rgba(255,255,255,.5);border:1px solid var(--g-border);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.meta input[type=date],.meta input[type=time],.fld input[type=date],.fld input[type=time],.fld textarea,.compose textarea,.capedit textarea,.slidecap textarea,.puburl,.dlg textarea,.pf .fld textarea{background:var(--g-input);border:1px solid var(--g-line2);border-radius:14px}
+.meta input[type=date],.meta input[type=time]{border-radius:999px;padding:4px 10px}
+.compose textarea:focus,.capedit textarea:focus,.slidecap textarea:focus,.fld textarea:focus,.fld input:focus{outline:none;border-color:color-mix(in srgb,var(--blue) 55%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 14%,transparent)}
+.compose.ajuste textarea{border-color:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 14%,transparent)}
+.decide button{background:var(--g-btn);border:1px solid var(--g-border);border-radius:999px;box-shadow:var(--g-shadow-sm);padding:12px}
+.decide .ok:hover,.decide .ok[aria-pressed="true"]{background:color-mix(in srgb,var(--green) 16%,var(--g-btn-h));border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.decide .warn:hover,.decide .warn[aria-pressed="true"]{background:color-mix(in srgb,var(--red) 14%,var(--g-btn-h));border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.status-badge{border-radius:999px;padding:2px 10px}
+.pubseg{background:rgba(255,255,255,.38);border:1px solid var(--g-border)}
+.pubseg button[aria-pressed="true"]{background:var(--g-sel)}
+.th{border-radius:12px;border-color:var(--g-border)}
+.th .acts{background:var(--g-card)}
+.pick{border-radius:12px;background:rgba(255,255,255,.3)}
+.fmt label{border-radius:999px;background:var(--g-btn);border-color:var(--g-border)}
+.fmt label:has(input:checked){background:var(--g-sel);border-color:var(--ink)}
+.confirm{border-radius:16px}
+.cmt .av{background:color-mix(in srgb,var(--ink) 60%,transparent)}
+.dlg .box{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:28px;box-shadow:var(--g-shadow),0 40px 90px -30px rgba(10,20,40,.45);padding:22px}
+.toast{background:rgba(12,14,18,.78);color:#fff;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
+
+@media (prefers-color-scheme:dark){
+  .chip:hover,.tabs button:hover,.seg button:hover{background:rgba(255,255,255,.07)}
+  .tabs button[aria-selected="true"],.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .day.out{background:rgba(0,0,0,.14)}
+  .st.pend{background:rgba(255,255,255,.08)}
+  .art{background:rgba(0,0,0,.16)}
+  .caption-box,.slidecap{background:rgba(255,255,255,.05);box-shadow:none}
+  .pubseg{background:rgba(255,255,255,.05)}
+  .pill:not(.ok):not(.warn):not(.flag):not(.dark):not(.pubd){background:rgba(20,22,28,.6);color:#fff}
+  .tile{background:rgba(255,255,255,.04)}
+  .avatar{box-shadow:0 0 0 2px rgba(255,255,255,.14),0 4px 14px -4px rgba(0,0,0,.6)!important}
+  .toast{background:rgba(232,229,225,.9);color:#000}
+  .card .flag{border-color:rgba(30,34,43,.9)}
+}
+
+@media (max-width:860px){
+  .top>.wrap{margin-top:10px;border-radius:22px;padding:14px}
+  .sheet{border-radius:0;border:0}
+  .side-head{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+  .art{border-right:0;border-bottom:1px solid var(--g-line)}
+  .cal{border-radius:20px}
+  .day{padding:4px}
+  .card{border-radius:10px}
+  .feed{border-radius:24px}
+}
+@media (max-width:560px){ .filters{border-radius:20px} .day{padding:3px} .card{border-radius:8px} }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--g-bg:rgba(255,255,255,.9); --g-strong:rgba(255,255,255,.97)}
+  @media (prefers-color-scheme:dark){:root{--g-bg:rgba(28,31,38,.95); --g-strong:rgba(26,29,36,.98)}}
+}
+</style>
 <script type="application/json" id="plan-data">{"plan": {"slug": "std45", "client": "Studio 45", "handle": "@std45", "lowres": false, "title": "Aprovação Studio 45", "key": "std45"}, "posts": [{"n": 1, "date": "2026-10-13", "time": "11:38", "format": "Carrossel", "slides": 4, "video": null, "imgs": ["img/p01_1.jpg", "img/p01_2.jpg", "img/p01_3.jpg", "img/p01_4.jpg"], "pt": "A Casa Molise reúne referências clássicas e traços de uma herança árabe que permanece nos gostos da família: o prazer de receber e o valor dado à intimidade da casa.\n\nO conceito de vila orienta o projeto: os ambientes se voltam para um pátio interno com piscina, com muita luz natural e privacidade para a família.\n\nNa sala de estar, a lareira revestida em mármore sobe até o forro, com nichos iluminados nas laterais. O pé-direito duplo, os sofás curvos em bouclé e o lustre de cristal sobre a mesa de jantar completam um espaço amplo, feito para receber.\n\nUma casa aberta para dentro."}, {"n": 2, "date": "2026-10-23", "time": "11:00", "format": "Reel", "slides": 1, "video": null, "imgs": ["img/p02_1.jpg"], "pt": "Para a Casa Molise, fomos até a pedreira da Michelangelo, em Curitiba, para selecionar pessoalmente cada um dos mármores do projeto. Ali, diante das chapas, é possível perceber o que nenhuma amostra revela: a direção dos veios, a variação de tons, a forma como a pedra responde à luz.\n\nOs clientes buscavam uma casa única, feita exclusivamente para eles. Por isso, a seleção foi feita peça por peça: cada chapa escolhida para um lugar específico do projeto, com desenho e composição pensados para aquela família. Na STD45, curadoria é isso: garantir que o resultado não possa ser repetido em nenhum outro lugar.\n\nIr até a origem do material é parte desse cuidado. É assim que garantimos que cada superfície da casa esteja exatamente onde deveria estar."}, {"n": 3, "date": "2026-11-04", "time": "17:30", "format": "Carrossel", "slides": 3, "video": null, "imgs": ["img/p03_1.jpg", "img/p03_2.jpg", "img/p03_3.jpg"], "pt": "STD45 no 5Días\n\nNa edição impressa e digital, Marcela Acevedo conversou com a jornalista Melissa Villamayor para a seção Real Estate do @5diaspy sobre arquitetura residencial de alto padrão na Tríplice Fronteira.\n\nNa entrevista, Marcela fala sobre como a diversidade cultural da região influencia os projetos. Ela explica como o luxo hoje se traduz em privacidade, segurança, conforto e personalização, e compara as diferenças entre a arquitetura residencial paraguaia e a brasileira. Também aborda o que clientes de diferentes gerações buscam em suas casas e como a formação em Milão segue presente no olhar do escritório.\n\nA matéria cita ainda projetos como a Suíte Vicky, no Jade Park, em Assunção, e a renovação do Intershop, em Ciudad del Este.\n\nObrigada, 5Días, pelo espaço e pela conversa."}, {"n": 4, "date": "2026-11-11", "time": "17:37", "format": "Carrossel", "slides": 6, "video": null, "imgs": ["img/p04_1.jpg", "img/p04_2.jpg", "img/p04_3.jpg", "img/p04_4.jpg", "img/p04_5.jpg", "img/p04_6.jpg"], "pt": "Depois da seleção na pedreira da @michelangelomarmoresdobrasil, em Curitiba, os mármores da Casa Molise chegaram à obra para a etapa mais delicada: a montagem. É aqui que o desenho encontra a matéria, e cada chapa precisa ocupar o lugar para o qual foi escolhida, com os veios alinhados e a paginação fiel ao projeto.\n\nNa STD45, o processo criativo não termina no papel. Acompanhamos a execução de perto, lado a lado com quem instala, para que nenhuma decisão se perca entre o projeto e a obra. Os encontros entre as peças, a continuidade dos veios e o acabamento de cada borda são conferidos no lugar.\n\nÉ esse cuidado, do primeiro traço à última peça, que faz uma casa ficar como deveria ser."}, {"n": 5, "date": "2026-11-11", "time": "18:46", "format": "Reel", "slides": 1, "video": null, "imgs": ["img/p05_1.jpg"], "pt": "Hoje foi dia de acompanhar essa obra que está ficando incrível.\nProjeto @std45 @mafacevedo para @intershopimportados"}, {"n": 6, "date": "2026-12-03", "time": null, "format": "Carrossel", "slides": 7, "video": null, "imgs": ["img/p06_1.jpg", "img/p06_2.jpg", "img/p06_3.jpg", "img/p06_4.jpg", "img/p06_5.jpg", "img/p06_6.jpg", "img/p06_7.jpg"], "pt": "No @intershopimportados, a STD45 reorganizou o espaço interno para que cada marca tenha o seu lugar na experiência de compra.\n\nA parede laranja da @jbl, com painéis perfurados para os fones, os balcões curvos em aço escovado para os drones e as ilhas claras para smartphones e tablets criam áreas próprias para cada linha de produto.\n\nMetal perfurado, colunas revestidas em aço e nichos com luz embutida dão unidade ao percurso. A área de mais vendidos destaca os produtos do momento logo na circulação principal.\n\nUm espaço que torna a tecnologia mais fácil de encontrar, ver e testar."}, {"n": 7, "date": "2026-12-04", "time": null, "format": "Carrossel", "slides": 3, "video": null, "imgs": ["img/p07_1.jpg", "img/p07_2.jpg", "img/p07_3.jpg"], "pt": "Dentro do @intershopimportados, dois espaços ganharam identidade própria.\n\nNo Intershop Pharma, o letreiro em arco marca a entrada. Nichos arredondados com contorno de luz organizam suplementos, peptídeos e medicamentos atrás de um balcão curvo em aço escovado.\n\nNo espaço dedicado à Apple, uma estrutura cúbica de luz delimita o ambiente sem fechá-lo, e mesas em aço sobre bases cilíndricas deixam os aparelhos à mão para teste.\n\nAmbientes diferentes, unidos pela mesma linguagem de metal, luz e curvas."}, {"n": 8, "date": "2026-12-07", "time": null, "format": "Carrossel", "slides": 2, "video": null, "imgs": ["img/p08_1.jpg", "img/p08_2.jpg"], "pt": "No apartamento Sr. Philippe, estar e jantar se integram em um único espaço social, costurado pelo tijolo aparente, pelo concreto e pelas cortinas em textura natural.\n\nNo jantar, a luminária linear com esferas de vidro ilumina a mesa e valoriza a obra de arte de grande formato, enquanto a cômoda escura com detalhes em latão e o espelho orgânico completam a composição.\n\nNo estar, a marcenaria emoldura a TV e organiza livros e objetos, ao lado da poltrona em couro caramelo, do sofá cinza e de um home office discreto.\n\nUm ambiente pensado para receber, descansar e trabalhar com a mesma naturalidade."}, {"n": 9, "date": "2026-12-09", "time": null, "format": "Carrossel", "slides": 4, "video": null, "imgs": ["img/p09_1.jpg", "img/p09_2.jpg", "img/p09_3.jpg", "img/p09_4.jpg"], "pt": "Cada peça do apartamento do Sr. Philippe foi escolhida com critério.\n\nO pendente Pion, com esferas de vidro e hastes articuladas, desenha uma linha de luz sobre a mesa de jantar. O puff Herman, em tecido texturizado e base metálica, traz conforto e leveza para a sala. A luminária e cabideiro Joca, com contas de madeira e lâmpada aparente, une função e escultura no ambiente.\n\nTexturas, materiais e formas que dialogam entre si e reforçam a identidade do projeto.\n\nA curadoria é parte central do processo criativo do STD45."}, {"n": 10, "date": "2026-12-11", "time": null, "format": "Carrossel", "slides": 3, "video": null, "imgs": ["img/p10_1.jpg", "img/p10_2.jpg", "img/p10_3.jpg"], "pt": "A suíte do Sr. Philippe se abre para a cidade por grandes panos de vidro, emoldurados por cortinas em textura natural.\n\nTons de cinza e areia conduzem a paleta, enquanto o tijolo aparente junto à varanda traz calor ao ambiente.\n\nA cabeceira estofada, os criados-mudos com tampo em madeira e os rasgos de luz no forro e na parede criam uma atmosfera serena e acolhedora.\n\nUm refúgio urbano pensado para o descanso."}], "generalFlags": ["Os posts 1 a 5 foram importados do Instagram em 03/12/2026: já estavam publicados. Legendas, datas e horários como aparecem no perfil.", "<b>Dezembro 2026 (Linhas 1 e 2):<\/b> posts 6–10 vêm dos PDFs “STD45_FeedDez26_Linha01” e “Linha02”. O post de 01/12 (Intershop × JBL) já estava na central como post manual (Reel, 13:00, aprovado) e não foi duplicado. Os PDFs não trazem nada depois de 11/12.", "<b>Duas séries intercaladas:<\/b> Linha 1 = Intershop (01, 03 e 04/12); Linha 2 = apartamento do Sr. Philippe (07, 09 e 11/12).", "<b>Horários:<\/b> nenhum post de dezembro traz horário no planejamento (exceto o 01/12, definido manualmente às 13:00).", "<b>Hashtags:<\/b> nenhuma legenda de dezembro tem hashtags, como nos posts anteriores do perfil. Confirmar se é intencional.", "<b>Sem mockup do feed:<\/b> os PDFs não têm página de prévia do perfil, então não houve como conferir a ordem da grade."], "postFlags": {"p01": ["Publicado no Instagram em 13/10/2026 às 11:38: https://www.instagram.com/std45/p/DecCqPoFgZc/"], "p02": ["Publicado no Instagram em 23/10/2026 às 11:00: https://www.instagram.com/std45/reel/De1uRR9viWH/", "Reel importado só com a capa: o Instagram não permite baixar o vídeo. Para ver o vídeo, abra o link do post."], "p03": ["Publicado no Instagram em 04/11/2026 às 17:30: https://www.instagram.com/std45/p/DfVUY97H1hC/"], "p04": ["Publicado no Instagram em 11/11/2026 às 17:37: https://www.instagram.com/std45/p/DfnWw9XH07R/", "Carrossel misto: as posições 2, 4, 5 são vídeos no Instagram e entraram como imagem estática de baixa resolução (576 px), porque o vídeo não pode ser baixado."], "p05": ["Publicado no Instagram em 11/11/2026 às 18:46: https://www.instagram.com/mirali.oficial/reel/DfnesWWypl7/", "Reel importado só com a capa: o Instagram não permite baixar o vídeo. Para ver o vídeo, abra o link do post.", "Post em collab: publicado pelo perfil @mirali.oficial, com o Studio 45 como colaborador; a legenda é a do @mirali.oficial."], "c_mx65pvlujaggk7": ["Legenda do post manual difere do PDF Linha 1 (01/12) na quebra entre parágrafos: no PDF há uma linha em branco entre os três parágrafos; aqui há quebra simples e espaço sobrando no fim das linhas.", "Concordância: “Para a @intershopimportados” aqui, “No @intershopimportados” / “Dentro do @intershopimportados” em 03 e 04/12. Padronizar o gênero se quiser.", "Conferir os @: @jbl e @soukestofados.", "Reel sem vídeo: nenhum vídeo foi enviado com o PDF; a central tem só a capa."], "p06": ["Ajustado a pedido em 03/12: “Intershop” → “@intershopimportados” (no PDF: “No Intershop, a STD45…”).", "Conferir o @jbl (perfil oficial da marca).", "Carrossel de 7 imagens: as imagens 2–3, 4–5 e 6–7 são panorâmicas divididas em duas (continuam de uma para a outra)."], "p07": ["Ajustado a pedido em 03/12: “Intershop” → “@intershopimportados” na 1ª frase e removido o “|” solto depois de “escovado.” (no PDF). “Intershop Pharma” ficou como está."], "p08": ["Ajustado a pedido em 03/12: “SR Philippe” → “Sr. Philippe”.", "“No apartamento Sr. Philippe” sem “do” (no post de 09/12: “do apartamento do Sr. Philippe”). Confirmar."], "p09": ["A capa mostra a mesa de jantar com cadeiras, que a legenda não cita (fala do pendente Pion, do puff Herman e da luminária Joca).", "Nenhuma marca/fabricante das peças é creditada ou marcada. Confirmar se deveria."], "p10": ["Ajustado a pedido em 03/12: “SR Philippe” → “Sr. Philippe”."]}}</script>
 <script type="application/json" id="page-source">null</script>
 <script>

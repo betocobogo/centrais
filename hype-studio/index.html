@@ -745,6 +745,199 @@ body{letter-spacing:-.003em}
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
+
+<style id="liquid-glass">
+/* ===== liquid glass — superfícies translúcidas sobre fundo desfocado (paleta Cobogó) ===== */
+:root{
+  --g-bg:rgba(255,255,255,.50); --g-strong:rgba(255,255,255,.74); --g-border:rgba(255,255,255,.80);
+  --g-line:rgba(22,32,48,.08); --g-line2:rgba(22,32,48,.14);
+  --g-card:rgba(255,255,255,.70); --g-card-h:rgba(255,255,255,.92); --g-sel:rgba(255,255,255,.96);
+  --g-btn:rgba(255,255,255,.58); --g-btn-h:rgba(255,255,255,.86); --g-input:rgba(255,255,255,.66);
+  --g-dark:rgba(14,18,26,.42); --g-overlay:rgba(24,34,50,.20);
+  --g-blur:blur(22px) saturate(170%); --g-blur-xl:blur(40px) saturate(185%);
+  --g-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 .5px rgba(22,32,48,.06),0 12px 34px -12px rgba(22,38,66,.22);
+  --g-shadow-sm:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(22,32,48,.06),0 4px 12px -6px rgba(22,38,66,.18);
+  --g-primary:rgba(10,12,16,.86); --g-primary-ink:#fff;
+  --g-r:26px;
+  --g-scene:
+    radial-gradient(60vmax 48vmax at 6% -4%,rgba(32,94,201,.22),transparent 62%),
+    radial-gradient(46vmax 40vmax at 96% 6%,rgba(232,229,225,.95),transparent 60%),
+    radial-gradient(52vmax 46vmax at 88% 100%,rgba(50,116,74,.15),transparent 62%),
+    radial-gradient(44vmax 36vmax at 4% 100%,rgba(234,151,66,.12),transparent 62%),
+    linear-gradient(165deg,#EEF2F6 0%,#E1E7EE 52%,#ECEAE6 100%);
+  --g-base:#E6EBF0;
+}
+@media (prefers-color-scheme:dark){:root{
+  --g-bg:rgba(36,40,50,.46); --g-strong:rgba(30,34,43,.74); --g-border:rgba(255,255,255,.12);
+  --g-line:rgba(255,255,255,.07); --g-line2:rgba(255,255,255,.13);
+  --g-card:rgba(48,53,64,.62); --g-card-h:rgba(62,68,80,.78); --g-sel:rgba(255,255,255,.16);
+  --g-btn:rgba(255,255,255,.08); --g-btn-h:rgba(255,255,255,.15); --g-input:rgba(0,0,0,.22);
+  --g-dark:rgba(0,0,0,.45); --g-overlay:rgba(0,0,0,.42);
+  --g-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 .5px rgba(0,0,0,.4),0 16px 40px -14px rgba(0,0,0,.7);
+  --g-shadow-sm:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 6px 16px -8px rgba(0,0,0,.6);
+  --g-primary:rgba(232,229,225,.92); --g-primary-ink:#000;
+  --g-scene:
+    radial-gradient(60vmax 48vmax at 6% -4%,rgba(32,94,201,.38),transparent 62%),
+    radial-gradient(46vmax 40vmax at 96% 6%,rgba(232,229,225,.08),transparent 60%),
+    radial-gradient(52vmax 46vmax at 88% 100%,rgba(50,116,74,.22),transparent 62%),
+    radial-gradient(44vmax 36vmax at 4% 100%,rgba(234,151,66,.12),transparent 62%),
+    linear-gradient(165deg,#0D1118 0%,#0A0D13 55%,#100F0D 100%);
+  --g-base:#0B0E14;
+}}
+html{background:var(--g-base)}
+body{background:transparent!important;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--g-scene);pointer-events:none}
+.g-glass{background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-border);box-shadow:var(--g-shadow)}
+
+:root{
+  --surface:var(--g-card); --sunken:rgba(255,255,255,.42); --bg:rgba(255,255,255,.34);
+  --line:var(--g-line); --line-strong:var(--g-line2); --overlay:var(--g-overlay);
+  --shadow:var(--g-shadow-sm);
+}
+@media (prefers-color-scheme:dark){:root{ --surface:var(--g-card); --sunken:rgba(255,255,255,.07); --bg:rgba(0,0,0,.18); --line:var(--g-line); --line-strong:var(--g-line2); --overlay:var(--g-overlay); --shadow:var(--g-shadow-sm) }}
+
+/* superfícies de vidro */
+.top>.wrap,.tabs,.filters,.seg,.cal,.feed,.internal,.notice,.sync{
+  background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  border:1px solid var(--g-border);box-shadow:var(--g-shadow)}
+
+/* cabeçalho flutuante */
+.top{background:transparent!important;border-bottom:0;position:relative;z-index:30}
+.top>.wrap{max-width:1328px;width:calc(100% - 2*max(16px,env(safe-area-inset-left,0px)));margin:16px auto 0;padding:16px 18px 16px 20px;border-radius:var(--g-r)}
+.client h1{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.client .sub{font-size:13px}
+.avatar{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 4px 14px -4px rgba(0,0,0,.25)!important}
+
+/* botões em pílula de vidro */
+.btn,.addbtn,.namebox,.iconbtn{background:var(--g-btn);border:1px solid var(--g-border);box-shadow:var(--g-shadow-sm);color:var(--ink);border-radius:999px}
+.btn:hover,.addbtn:hover,.iconbtn:hover{background:var(--g-btn-h);border-color:var(--g-border)}
+.btn{padding:8px 15px}
+.btn.sm{padding:5px 12px}
+.btn.primary{background:var(--g-primary);border-color:rgba(255,255,255,.18);color:var(--g-primary-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px -8px rgba(0,0,0,.45)}
+.btn.primary:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.btn[disabled]{opacity:.5}
+.iconbtn{width:34px;height:34px;color:var(--ink)}
+.namebox{padding-left:14px}
+.namebox input::placeholder{color:var(--faint)}
+.addbtn{color:var(--ink)}
+.menu{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:18px;box-shadow:var(--g-shadow);padding:6px}
+.menu button{border-radius:12px}
+.menu button:hover{background:var(--g-sel)}
+
+/* barra: abas, filtros e segmentos em cápsulas */
+.bar .wrap{padding-block:18px 10px}
+.tabs,.seg,.filters{border-radius:999px;padding:4px;gap:2px}
+.filters{display:inline-flex}
+.tabs button,.seg button,.chip{border:0;background:transparent;border-radius:999px;color:var(--muted);box-shadow:none}
+.tabs button{padding:7px 16px}
+.chip{padding:6px 12px 6px 10px}
+.chip:hover,.tabs button:hover,.seg button:hover{background:rgba(255,255,255,.35);color:var(--ink)}
+.tabs button[aria-selected="true"],.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--g-sel);color:var(--ink);font-weight:500;box-shadow:0 1px 3px rgba(22,32,48,.10),0 0 0 .5px rgba(22,32,48,.05)}
+.chip[aria-pressed="true"] b{color:var(--muted);opacity:1}
+.sync{border-radius:999px;padding:6px 12px}
+
+/* avisos e painel interno */
+.notice,.internal{border-radius:20px}
+.notice.local,.internal,.intflags{background:color-mix(in srgb,var(--orange) 13%,var(--g-bg));border-color:color-mix(in srgb,var(--orange) 30%,var(--g-border))}
+.intflags{border-radius:16px;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.rbtn{border-radius:999px;background:var(--g-btn);border-color:var(--g-border)}
+
+/* calendário */
+.cal-toolbar{gap:10px 12px;padding:14px 0}
+.cal-title{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.cal{border-radius:var(--g-r);overflow:hidden}
+.cal-head{border-bottom:1px solid var(--g-line)}
+.cal-head div{padding:12px 12px 10px}
+.day{border-color:var(--g-line);background:transparent;padding:7px}
+.day.out{background:rgba(255,255,255,.16)}
+.day.drop{background:color-mix(in srgb,var(--blue) 12%,transparent);box-shadow:inset 0 0 0 2px var(--blue)}
+.dnum{border-radius:999px;padding:2px 7px}
+.day.today .dnum{background:var(--g-primary);color:var(--g-primary-ink)}
+.card{background:var(--g-card);border:1px solid var(--g-border);border-radius:14px;box-shadow:var(--g-shadow-sm);transition:background .15s,transform .15s,box-shadow .15s}
+.card:hover{background:var(--g-card-h);border-color:var(--g-border);transform:translateY(-1px);box-shadow:var(--g-shadow)}
+.card img,.card video,.card .ph{border-radius:9px!important}
+.st,.card .st{border-radius:999px;padding:1px 7px}
+.st.pend{background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 .5px var(--g-line2)}
+.card .flag{border-color:rgba(255,255,255,.9)}
+.cal-hint{color:var(--muted)}
+
+/* feed */
+.feed{border-radius:30px;overflow:hidden}
+.ig-head{padding:24px 22px 16px}
+.ig-tabs{border-top:1px solid var(--g-line)}
+.grid{gap:4px;padding:0 6px 6px}
+.tile{border-radius:12px;background:rgba(255,255,255,.3)}
+.tile .num,.count,.lowres,.th .ix,.th .vb{background:var(--g-dark);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);border:1px solid rgba(255,255,255,.22);border-radius:999px;color:#fff}
+.pill{-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);border:1px solid rgba(255,255,255,.4)}
+.pill:not(.ok):not(.warn):not(.flag):not(.dark):not(.pubd){background:rgba(255,255,255,.72);color:#111}
+.pill.dark{background:var(--g-dark)}
+.feed-note{border-top:1px solid var(--g-line)}
+
+/* detalhe do post */
+.modal,.dlg{background:var(--g-overlay);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+.sheet{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:32px;box-shadow:var(--g-shadow),0 40px 90px -30px rgba(10,20,40,.45)}
+.art{background:rgba(255,255,255,.22);border-right:1px solid var(--g-line)}
+.stage img{border-radius:12px}
+.stage video{border-radius:12px}
+.navb{background:var(--g-btn-h);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-border);box-shadow:var(--g-shadow-sm);color:var(--ink)}
+.dots i.on{background:var(--ink)}
+.strip button{border-radius:11px}
+.strip button[aria-current="true"]{border-color:var(--ink)}
+.side-head,.side-foot{border-color:var(--g-line);background:transparent}
+.side-head h2{font-size:18px;font-weight:500;letter-spacing:-.015em}
+.caption-box,.slidecap{background:rgba(255,255,255,.5);border:1px solid var(--g-border);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.meta input[type=date],.meta input[type=time],.fld input[type=date],.fld input[type=time],.fld textarea,.compose textarea,.capedit textarea,.slidecap textarea,.puburl,.dlg textarea,.pf .fld textarea{background:var(--g-input);border:1px solid var(--g-line2);border-radius:14px}
+.meta input[type=date],.meta input[type=time]{border-radius:999px;padding:4px 10px}
+.compose textarea:focus,.capedit textarea:focus,.slidecap textarea:focus,.fld textarea:focus,.fld input:focus{outline:none;border-color:color-mix(in srgb,var(--blue) 55%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 14%,transparent)}
+.compose.ajuste textarea{border-color:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 14%,transparent)}
+.decide button{background:var(--g-btn);border:1px solid var(--g-border);border-radius:999px;box-shadow:var(--g-shadow-sm);padding:12px}
+.decide .ok:hover,.decide .ok[aria-pressed="true"]{background:color-mix(in srgb,var(--green) 16%,var(--g-btn-h));border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.decide .warn:hover,.decide .warn[aria-pressed="true"]{background:color-mix(in srgb,var(--red) 14%,var(--g-btn-h));border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.status-badge{border-radius:999px;padding:2px 10px}
+.pubseg{background:rgba(255,255,255,.38);border:1px solid var(--g-border)}
+.pubseg button[aria-pressed="true"]{background:var(--g-sel)}
+.th{border-radius:12px;border-color:var(--g-border)}
+.th .acts{background:var(--g-card)}
+.pick{border-radius:12px;background:rgba(255,255,255,.3)}
+.fmt label{border-radius:999px;background:var(--g-btn);border-color:var(--g-border)}
+.fmt label:has(input:checked){background:var(--g-sel);border-color:var(--ink)}
+.confirm{border-radius:16px}
+.cmt .av{background:color-mix(in srgb,var(--ink) 60%,transparent)}
+.dlg .box{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:28px;box-shadow:var(--g-shadow),0 40px 90px -30px rgba(10,20,40,.45);padding:22px}
+.toast{background:rgba(12,14,18,.78);color:#fff;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
+
+@media (prefers-color-scheme:dark){
+  .chip:hover,.tabs button:hover,.seg button:hover{background:rgba(255,255,255,.07)}
+  .tabs button[aria-selected="true"],.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .day.out{background:rgba(0,0,0,.14)}
+  .st.pend{background:rgba(255,255,255,.08)}
+  .art{background:rgba(0,0,0,.16)}
+  .caption-box,.slidecap{background:rgba(255,255,255,.05);box-shadow:none}
+  .pubseg{background:rgba(255,255,255,.05)}
+  .pill:not(.ok):not(.warn):not(.flag):not(.dark):not(.pubd){background:rgba(20,22,28,.6);color:#fff}
+  .tile{background:rgba(255,255,255,.04)}
+  .avatar{box-shadow:0 0 0 2px rgba(255,255,255,.14),0 4px 14px -4px rgba(0,0,0,.6)!important}
+  .toast{background:rgba(232,229,225,.9);color:#000}
+  .card .flag{border-color:rgba(30,34,43,.9)}
+}
+
+@media (max-width:860px){
+  .top>.wrap{margin-top:10px;border-radius:22px;padding:14px}
+  .sheet{border-radius:0;border:0}
+  .side-head{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+  .art{border-right:0;border-bottom:1px solid var(--g-line)}
+  .cal{border-radius:20px}
+  .day{padding:4px}
+  .card{border-radius:10px}
+  .feed{border-radius:24px}
+}
+@media (max-width:560px){ .filters{border-radius:20px} .day{padding:3px} .card{border-radius:8px} }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--g-bg:rgba(255,255,255,.9); --g-strong:rgba(255,255,255,.97)}
+  @media (prefers-color-scheme:dark){:root{--g-bg:rgba(28,31,38,.95); --g-strong:rgba(26,29,36,.98)}}
+}
+</style>
 <script type="application/json" id="plan-data">{"plan": {"slug": "hype-studio", "client": "Hype Studio", "handle": "@hypestudioarq", "lowres": false, "title": "Aprovação Hype Studio", "key": "hype-studio-2026-10"}, "posts": [{"n": 1, "date": "2026-11-02", "time": null, "format": "Carrossel", "slides": 5, "video": null, "pt": "Em 2026, participamos do concurso para a Casa de Adoração Bahá’í do Brasil, em Brasília. Na nossa proposta, o percurso até o templo foi pensado em detalhes.\n\nO templo é visível à distância, mas sua imagem fica encoberta quando se chega ao edifício de visitantes, onde acontece o primeiro contato com as ideias Bahá’ís. A partir dali, as visuais planejadas começam a se revelar, com o templo refletido sobre o grande espelho d’água. O caminho segue até a praça da Sucupira, árvore existente que deve continuar abrigando encontros Bahá’ís em pequena escala.\n\nNo entorno, uma rede de caminhos conecta diversos recantos. O paisagismo usa exclusivamente espécies nativas, o que valoriza o bioma local e reduz os custos de manutenção. O plantio e o cuidado do jardim preveem a participação da comunidade, fortalecendo seus laços com o lugar. Os edifícios multiuso ocupam a parte mais baixa do terreno. Com o desnível e uma cobertura verde, eles se integram à paisagem e deixam a atenção do visitante concentrada no templo.\n\nO próprio templo foi situado um pouco abaixo da linha natural do solo. Na aproximação, a paisagem vai saindo de vista aos poucos, e o visitante entra na sintonia do espaço."}, {"n": 2, "date": "2026-11-04", "time": null, "format": "Carrossel", "slides": 5, "video": null, "pt": "A proposta O Florescer da Diversidade parte de plantas que formam estruturas delicadas, mas profundamente resilientes, capazes de florescer em solos pedregosos e estações secas. Os filetes dessas flores aparecem no templo como uma profusão de elementos verticais. São hastes, pilares e pendentes que tocam o chão de forma leve, ora sustentando a cobertura, ora suspensos por ela.\n\nA partir de um volume de nove lados, inspirado nas flores do cerrado, geramos novas arestas que criam um movimento concêntrico, um convite à entrada. Ao elevar o núcleo central, dividimos a forma em módulos e criamos as zenitais. O desenho final lembra um catavento, remete à estrela Bahá’í e favorece a entrada de luz e a ventilação natural.\n\nA envoltória em policarbonato de alto desempenho, com proteção anti-UV na face externa, atua como filtro solar: reduz o ganho térmico e controla a incidência de radiação. A montagem do revestimento reforça as linhas verticais e deixa transparecer os filetes do interior. De fora, o revestimento translúcido revela pouco e desperta curiosidade. Durante o dia, filtra a luz do sol; à noite, a luz interna se projeta para fora, como um farol.\n\nPor trás da forma, a estrutura é simples: pilares metálicos convencionais e módulos que se repetem radialmente. É da combinação desses elementos que nasce a complexidade visual do templo."}, {"n": 3, "date": "2026-11-06", "time": null, "format": "Carrossel", "slides": 5, "video": null, "pt": "Por dentro, a luz assume o protagonismo de forma neutra e acolhedora. Materiais opacos e tons quentes fazem com que todos se sintam em casa. Os assentos se voltam para o Qiblih, e todas as entradas têm a mesma hierarquia.\n\nAcima, as hastes banhadas de luz desenham uma cúpula interna, releitura de um elemento marcante em diversos templos Bahá’ís. Os elementos verticais descem do ponto mais alto até perto das pessoas, sugerindo a proximidade entre o plano espiritual e o material. No topo da cúpula, um óculo com o símbolo do Máximo Nome deixa a luz entrar de forma mais direta. Ao mesmo tempo, o desencontro entre as coberturas cria zenitais que completam esse jogo de luz e volumes.\n\nO conforto também vem do desenho. Aberturas opostas na base permitem ventilação cruzada, e as esquadrias superiores retiram o ar quente pelo efeito chaminé. Dutos em contato com o solo resfriam o ar, aproveitando a temperatura mais estável do subsolo.\n\nA beleza do espaço não vem da reprodução de nenhuma imagem, mas da composição e do refinamento dos próprios elementos do templo."}, {"n": 4, "date": "2026-10-26", "time": null, "format": "Carrossel", "slides": 7, "video": null, "pt": "No Praça4, cada elemento ocupa uma posição definida pelo projeto. As soleiras estão alinhadas com os pisos elevados e com os degraus da escada, o que deixa as passagens entre circulação, praças e áreas comuns no mesmo nível, sem degraus ou ressaltos que interrompam o caminho.\n\nEsse alinhamento vem da lógica do próprio edifício. O Praça4 foi projetado sobre uma grelha modular, em que cada módulo abriga dois apartamentos, e essa mesma ordem organiza tanto o volume quanto a paginação dos pisos, a posição das escadas e o encontro entre materiais.\n\nO resultado aparece no uso diário. Quem atravessa o edifício percebe um percurso contínuo, sem precisar notar as decisões que o tornam possível.\n\nArquitetura: Hype Studio\nInteriores: Hype Studio + Alta Arquitetura\nPaisagimo: Hype Studio + Flo-ra\nFotos: @donadussi"}, {"n": 5, "date": "2026-10-28", "time": null, "format": "Carrossel", "slides": 6, "video": null, "pt": "No Praça4, a vegetação foi posicionada para enquadrar o cotidiano. Ela fica nas bordas das praças, ao longo das escadas abertas e junto às aberturas, e por isso o morador vê as cenas do dia a dia entre plantas: a chegada em casa, a conversa com o vizinho, o trabalho na praça do terceiro pavimento.\n\nCada pavimento tem uma relação própria com o verde. No segundo, três jabuticabeiras crescem em uma grande floreira ao lado do espaço de festas. No quinto, a vegetação abundante acompanha o sol e a vista do bairro. Os jardins verticais completam esse conjunto ao longo do edifício.\n\nA manutenção também foi pensada desde o projeto: os jardins das praças são irrigados com a água da chuva captada pelo próprio edifício.\n\nArquitetura: Hype Studio\nInteriores: Hype Studio + Alta Arquitetura\nPaisagimo: Hype Studio + Flo-ra\nFotos: @donadussi"}, {"n": 6, "date": "2026-10-30", "time": null, "format": "Carrossel", "slides": 6, "video": null, "pt": "No Praça4, os apartamentos são compactos e as praças são amplas. Por isso, as áreas condominiais foram desenhadas como continuação das praças, e não como salas fechadas. Interior e exterior se integram, e parte da vida da casa acontece nesses espaços compartilhados.\n\nO espaço de festas funciona como uma grande sala de estar e jantar e se abre para a praça do segundo pavimento. No terceiro, o mobiliário da praça permite trabalhar ao ar livre, e uma escada leva ao coworking e à lavanderia condominial, que ficam ligados a ela. No quinto, a praça é dedicada ao descanso e à contemplação.\n\nEssa integração atende a uma diretriz central do projeto: favorecer o encontro entre vizinhos e criar senso de comunidade no condomínio.\n\nArquitetura: Hype Studio\nInteriores: Hype Studio + Alta Arquitetura\nPaisagimo: Hype Studio + Flo-ra\nFotos: @donadussi"}], "generalFlags": ["<b>Período × datas:<\/b> o PDF é o planejamento de Outubro 2026, mas só os posts 4, 5 e 6 (26, 28 e 30/10) caem em outubro; os posts 1, 2 e 3 estão datados de 02, 04 e 06/11. A numeração também não segue as datas: os posts 4–6 vêm primeiro no PDF (pág. 2) e os 1–3 depois (pág. 3). Confirmar se datas ou numeração estão trocadas. A página segue as datas do PDF.", "<b>Duas séries:<\/b> posts 4–6 sobre o edifício Praça4 (fotos de @donadussi) e posts 1–3 sobre o concurso da Casa de Adoração Bahá’í (renders). As duas páginas trazem o mesmo rótulo “LINHA 1”.", "<b>Sem mockup do feed:<\/b> o PDF não tem página de prévia do perfil, então não houve como conferir a ordem da grade nem nome/bio do perfil.", "<b>Reels e vídeos:<\/b> nenhum post é Reel e nenhum vídeo foi enviado. Todos são carrosséis, terminando com o card “hype studio”.", "<b>Horários:<\/b> nenhum post traz horário de publicação no planejamento. A página mostra “Não informado”.", "<b>Hashtags:<\/b> nenhuma legenda tem hashtags. Confirmar se é intencional."], "postFlags": {"p04": ["Erro de digitação nos créditos: “Paisagimo: Hype Studio + Flo-ra” (falta o “s”). O mesmo erro está nos posts 5 e 6.", "Créditos de Interiores e Paisagismo citam Alta Arquitetura e Flo-ra sem @, enquanto as fotos marcam @donadussi. Confirmar se os parceiros devem ser marcados (vale para os posts 5 e 6).", "A data (26/10) é anterior à do post 3 (06/11): a numeração do PDF não segue a ordem das datas."], "p05": ["Erro de digitação nos créditos: “Paisagimo: Hype Studio + Flo-ra”."], "p06": ["Erro de digitação nos créditos: “Paisagimo: Hype Studio + Flo-ra”."], "p01": ["Sem nenhuma linha de créditos (equipe, imagens/renders), ao contrário dos posts do Praça4. O mesmo vale para os posts 2 e 3. Confirmar se precisa.", "Data 02/11/2026 fora do período do planejamento (Outubro 2026).", "02/11 é feriado (Finados). Confirmar se a data se mantém."], "p02": ["Grafia: “catavento” (“O desenho final lembra um catavento”); pelo VOLP a forma registrada é “cata-vento”.", "Nome da proposta sem aspas ou destaque: “A proposta O Florescer da Diversidade parte de…” fica ambíguo na leitura.", "Data 04/11/2026 fora do período do planejamento (Outubro 2026)."], "p03": ["No PDF, “Os assentos se voltam para o Qiblih…” começa em nova linha logo depois de “…se sintam em casa.”, sem espaço de parágrafo. Tratei como quebra de layout (a frase anterior ocupa toda a largura da caixa) e juntei no mesmo parágrafo. Confirmar.", "A legenda não nomeia o projeto (Casa de Adoração Bahá’í); depende dos posts 1 e 2 para contexto.", "Data 06/11/2026 fora do período do planejamento (Outubro 2026)."], "c_h261221": ["Nota do planejamento: “Deixei os nomes dos projetos entre colchetes porque não sei quais maquetes aparecem nos vídeos.” Definir os projetos depois de ver os vídeos."], "c_h261223": ["“Bahá'í” está com apóstrofo reto; nas legendas anteriores da Casa de Adoração aparece “Bahá’í” (apóstrofo curvo).", "Nota do planejamento sobre a semana: os nomes das maquetes dependem dos vídeos."], "c_h261225": ["Data de publicação em 25/12 (Natal). As datas da semana foram definidas pela equipe (seg/qua/sex), não estavam no planejamento; avaliar outra data.", "Nota do planejamento sobre a semana: os nomes das maquetes dependem dos vídeos."], "c_h270104": ["Sem créditos (fotos, paisagismo, equipe); o post da Casa Jardim do Sol, na mesma semana, tem créditos. Confirmar se devem entrar."], "c_h270107": ["Sem créditos (fotos, paisagismo, equipe); o post da Casa Jardim do Sol, na mesma semana, tem créditos. Confirmar se devem entrar.", "Semana com 4 posts: as datas (seg, qua, qui, sex) foram definidas pela equipe, não estavam no planejamento."], "c_h270108": ["Sem créditos (fotos, paisagismo, equipe); o post da Casa Jardim do Sol, na mesma semana, tem créditos. Confirmar se devem entrar.", "Cliente do projeto citado na legenda (AB Incorporadora): confirmar se o perfil deve ser marcado."]}, "legacyAssets": {"06439e1776e7d3f1863c5eeeba11c2ee": "up/06439e1776e7d3f1863c5eeeba11c2ee.png", "17e1f2b77a908a8d3bc58c3425f5f2ea": "up/17e1f2b77a908a8d3bc58c3425f5f2ea.png", "19fbc29aea2c7b241c5aabaa2c5ec225": "up/19fbc29aea2c7b241c5aabaa2c5ec225.png", "22aa3c4e07e57dd37202d9844dec7ddb": "up/22aa3c4e07e57dd37202d9844dec7ddb.png", "2507b1e1f345e512f954e5cb7c56d7f9": "up/2507b1e1f345e512f954e5cb7c56d7f9.png", "26f2f1717864eec602942338d1b133de": "up/26f2f1717864eec602942338d1b133de.mp4", "2a24d66f19ef798ba7059fb56c2acbe1": "up/2a24d66f19ef798ba7059fb56c2acbe1.png", "3c2d0974b68a3804a1a8a0ef079c0f67": "up/3c2d0974b68a3804a1a8a0ef079c0f67.png", "42da20d57a169b8a40d0f911fb196f22": "up/42da20d57a169b8a40d0f911fb196f22.png", "48de9e204c4096fe9d6bebf64cf71e36": "up/48de9e204c4096fe9d6bebf64cf71e36.png", "4e6089b5302f672985bd2983b11f768e": "up/4e6089b5302f672985bd2983b11f768e.png", "5178224ccadec59e897bee9a9ca7b04c": "up/5178224ccadec59e897bee9a9ca7b04c.png", "535d096bf5e646dc8ab04b5316e256e7": "up/535d096bf5e646dc8ab04b5316e256e7.jpg", "5f8cdf7c9cc05fbe15ef0de7ad0de189": "up/5f8cdf7c9cc05fbe15ef0de7ad0de189.png", "628bd990c122018d4fd94be6891fed89": "up/628bd990c122018d4fd94be6891fed89.png", "62e8bf3b42c6f9b8927414bd6b2546f6": "up/62e8bf3b42c6f9b8927414bd6b2546f6.png", "68338289510b5bb5b42f81f7317176f2": "up/68338289510b5bb5b42f81f7317176f2.mp4", "75f2ced1cf31eed23ed8319e4cb7be07": "up/75f2ced1cf31eed23ed8319e4cb7be07.png", "7bf2dce70c81660564c4e8cffa06f5e0": "up/7bf2dce70c81660564c4e8cffa06f5e0.png", "887d446ddc86315c25209ec9f9016a90": "up/887d446ddc86315c25209ec9f9016a90.png", "8b579e241bcf021970c18710e54376c1": "up/8b579e241bcf021970c18710e54376c1.png", "96d3f9afb67b849ac10795bf219c8729": "up/96d3f9afb67b849ac10795bf219c8729.png", "98e79e4d21faafc9ca7c84fd4a283611": "up/98e79e4d21faafc9ca7c84fd4a283611.png", "a464e24e5ebc92a2c0a692ec08022ec0": "up/a464e24e5ebc92a2c0a692ec08022ec0.png", "a5a0b11c895de1613eaef1e4ce4f6a73": "up/a5a0b11c895de1613eaef1e4ce4f6a73.png", "a8df57b89b51c6633bde5d6a6179654f": "up/a8df57b89b51c6633bde5d6a6179654f.png", "ad0f3baa9fb29ceb4b3cdd33cabdc809": "up/ad0f3baa9fb29ceb4b3cdd33cabdc809.png", "adc069d4e9ce1c73e4d7250198d97a39": "up/adc069d4e9ce1c73e4d7250198d97a39.png", "b85577d8023ac2a71ce9eef0c1871df2": "up/b85577d8023ac2a71ce9eef0c1871df2.png", "bb5b0864f05d36d4a56aee8816a8f595": "up/bb5b0864f05d36d4a56aee8816a8f595.png", "c66b56ca0180bfcc9f2a47f24e5245b4": "up/c66b56ca0180bfcc9f2a47f24e5245b4.png", "cd1b10044165c3d0dcaaac067157098e": "up/cd1b10044165c3d0dcaaac067157098e.png", "d317dce5ed1c5d68167e014afc4a894f": "up/d317dce5ed1c5d68167e014afc4a894f.png", "d3f85cc47e4b0bf38bc0d3c5908a8043": "up/d3f85cc47e4b0bf38bc0d3c5908a8043.png", "d459ab980f3a00c991cc7477754a09e5": "up/d459ab980f3a00c991cc7477754a09e5.png", "dd531dc8d1a863f853f3168b5465bc7c": "up/dd531dc8d1a863f853f3168b5465bc7c.png", "e2aab125b71d6ed9bb376c1c2171d8ee": "up/e2aab125b71d6ed9bb376c1c2171d8ee.png", "e5dce306226ed3f031ecbfab50aa035b": "up/e5dce306226ed3f031ecbfab50aa035b.png", "f2e434cb35a1fd9551ca6cb6a4894a32": "up/f2e434cb35a1fd9551ca6cb6a4894a32.png"}, "legacyProfiles": {"u_La6AYAUB3SngjvcMJXAouQ": "Beto"}}</script>
 <script type="application/json" id="page-source">null</script>
 <script>

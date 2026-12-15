@@ -745,6 +745,199 @@ body{letter-spacing:-.003em}
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
+
+<style id="liquid-glass">
+/* ===== liquid glass — superfícies translúcidas sobre fundo desfocado (paleta Cobogó) ===== */
+:root{
+  --g-bg:rgba(255,255,255,.50); --g-strong:rgba(255,255,255,.74); --g-border:rgba(255,255,255,.80);
+  --g-line:rgba(22,32,48,.08); --g-line2:rgba(22,32,48,.14);
+  --g-card:rgba(255,255,255,.70); --g-card-h:rgba(255,255,255,.92); --g-sel:rgba(255,255,255,.96);
+  --g-btn:rgba(255,255,255,.58); --g-btn-h:rgba(255,255,255,.86); --g-input:rgba(255,255,255,.66);
+  --g-dark:rgba(14,18,26,.42); --g-overlay:rgba(24,34,50,.20);
+  --g-blur:blur(22px) saturate(170%); --g-blur-xl:blur(40px) saturate(185%);
+  --g-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 .5px rgba(22,32,48,.06),0 12px 34px -12px rgba(22,38,66,.22);
+  --g-shadow-sm:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(22,32,48,.06),0 4px 12px -6px rgba(22,38,66,.18);
+  --g-primary:rgba(10,12,16,.86); --g-primary-ink:#fff;
+  --g-r:26px;
+  --g-scene:
+    radial-gradient(60vmax 48vmax at 6% -4%,rgba(32,94,201,.22),transparent 62%),
+    radial-gradient(46vmax 40vmax at 96% 6%,rgba(232,229,225,.95),transparent 60%),
+    radial-gradient(52vmax 46vmax at 88% 100%,rgba(50,116,74,.15),transparent 62%),
+    radial-gradient(44vmax 36vmax at 4% 100%,rgba(234,151,66,.12),transparent 62%),
+    linear-gradient(165deg,#EEF2F6 0%,#E1E7EE 52%,#ECEAE6 100%);
+  --g-base:#E6EBF0;
+}
+@media (prefers-color-scheme:dark){:root{
+  --g-bg:rgba(36,40,50,.46); --g-strong:rgba(30,34,43,.74); --g-border:rgba(255,255,255,.12);
+  --g-line:rgba(255,255,255,.07); --g-line2:rgba(255,255,255,.13);
+  --g-card:rgba(48,53,64,.62); --g-card-h:rgba(62,68,80,.78); --g-sel:rgba(255,255,255,.16);
+  --g-btn:rgba(255,255,255,.08); --g-btn-h:rgba(255,255,255,.15); --g-input:rgba(0,0,0,.22);
+  --g-dark:rgba(0,0,0,.45); --g-overlay:rgba(0,0,0,.42);
+  --g-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 .5px rgba(0,0,0,.4),0 16px 40px -14px rgba(0,0,0,.7);
+  --g-shadow-sm:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 6px 16px -8px rgba(0,0,0,.6);
+  --g-primary:rgba(232,229,225,.92); --g-primary-ink:#000;
+  --g-scene:
+    radial-gradient(60vmax 48vmax at 6% -4%,rgba(32,94,201,.38),transparent 62%),
+    radial-gradient(46vmax 40vmax at 96% 6%,rgba(232,229,225,.08),transparent 60%),
+    radial-gradient(52vmax 46vmax at 88% 100%,rgba(50,116,74,.22),transparent 62%),
+    radial-gradient(44vmax 36vmax at 4% 100%,rgba(234,151,66,.12),transparent 62%),
+    linear-gradient(165deg,#0D1118 0%,#0A0D13 55%,#100F0D 100%);
+  --g-base:#0B0E14;
+}}
+html{background:var(--g-base)}
+body{background:transparent!important;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--g-scene);pointer-events:none}
+.g-glass{background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-border);box-shadow:var(--g-shadow)}
+
+:root{
+  --surface:var(--g-card); --sunken:rgba(255,255,255,.42); --bg:rgba(255,255,255,.34);
+  --line:var(--g-line); --line-strong:var(--g-line2); --overlay:var(--g-overlay);
+  --shadow:var(--g-shadow-sm);
+}
+@media (prefers-color-scheme:dark){:root{ --surface:var(--g-card); --sunken:rgba(255,255,255,.07); --bg:rgba(0,0,0,.18); --line:var(--g-line); --line-strong:var(--g-line2); --overlay:var(--g-overlay); --shadow:var(--g-shadow-sm) }}
+
+/* superfícies de vidro */
+.top>.wrap,.tabs,.filters,.seg,.cal,.feed,.internal,.notice,.sync{
+  background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  border:1px solid var(--g-border);box-shadow:var(--g-shadow)}
+
+/* cabeçalho flutuante */
+.top{background:transparent!important;border-bottom:0;position:relative;z-index:30}
+.top>.wrap{max-width:1328px;width:calc(100% - 2*max(16px,env(safe-area-inset-left,0px)));margin:16px auto 0;padding:16px 18px 16px 20px;border-radius:var(--g-r)}
+.client h1{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.client .sub{font-size:13px}
+.avatar{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 4px 14px -4px rgba(0,0,0,.25)!important}
+
+/* botões em pílula de vidro */
+.btn,.addbtn,.namebox,.iconbtn{background:var(--g-btn);border:1px solid var(--g-border);box-shadow:var(--g-shadow-sm);color:var(--ink);border-radius:999px}
+.btn:hover,.addbtn:hover,.iconbtn:hover{background:var(--g-btn-h);border-color:var(--g-border)}
+.btn{padding:8px 15px}
+.btn.sm{padding:5px 12px}
+.btn.primary{background:var(--g-primary);border-color:rgba(255,255,255,.18);color:var(--g-primary-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px -8px rgba(0,0,0,.45)}
+.btn.primary:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.btn[disabled]{opacity:.5}
+.iconbtn{width:34px;height:34px;color:var(--ink)}
+.namebox{padding-left:14px}
+.namebox input::placeholder{color:var(--faint)}
+.addbtn{color:var(--ink)}
+.menu{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:18px;box-shadow:var(--g-shadow);padding:6px}
+.menu button{border-radius:12px}
+.menu button:hover{background:var(--g-sel)}
+
+/* barra: abas, filtros e segmentos em cápsulas */
+.bar .wrap{padding-block:18px 10px}
+.tabs,.seg,.filters{border-radius:999px;padding:4px;gap:2px}
+.filters{display:inline-flex}
+.tabs button,.seg button,.chip{border:0;background:transparent;border-radius:999px;color:var(--muted);box-shadow:none}
+.tabs button{padding:7px 16px}
+.chip{padding:6px 12px 6px 10px}
+.chip:hover,.tabs button:hover,.seg button:hover{background:rgba(255,255,255,.35);color:var(--ink)}
+.tabs button[aria-selected="true"],.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--g-sel);color:var(--ink);font-weight:500;box-shadow:0 1px 3px rgba(22,32,48,.10),0 0 0 .5px rgba(22,32,48,.05)}
+.chip[aria-pressed="true"] b{color:var(--muted);opacity:1}
+.sync{border-radius:999px;padding:6px 12px}
+
+/* avisos e painel interno */
+.notice,.internal{border-radius:20px}
+.notice.local,.internal,.intflags{background:color-mix(in srgb,var(--orange) 13%,var(--g-bg));border-color:color-mix(in srgb,var(--orange) 30%,var(--g-border))}
+.intflags{border-radius:16px;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.rbtn{border-radius:999px;background:var(--g-btn);border-color:var(--g-border)}
+
+/* calendário */
+.cal-toolbar{gap:10px 12px;padding:14px 0}
+.cal-title{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.cal{border-radius:var(--g-r);overflow:hidden}
+.cal-head{border-bottom:1px solid var(--g-line)}
+.cal-head div{padding:12px 12px 10px}
+.day{border-color:var(--g-line);background:transparent;padding:7px}
+.day.out{background:rgba(255,255,255,.16)}
+.day.drop{background:color-mix(in srgb,var(--blue) 12%,transparent);box-shadow:inset 0 0 0 2px var(--blue)}
+.dnum{border-radius:999px;padding:2px 7px}
+.day.today .dnum{background:var(--g-primary);color:var(--g-primary-ink)}
+.card{background:var(--g-card);border:1px solid var(--g-border);border-radius:14px;box-shadow:var(--g-shadow-sm);transition:background .15s,transform .15s,box-shadow .15s}
+.card:hover{background:var(--g-card-h);border-color:var(--g-border);transform:translateY(-1px);box-shadow:var(--g-shadow)}
+.card img,.card video,.card .ph{border-radius:9px!important}
+.st,.card .st{border-radius:999px;padding:1px 7px}
+.st.pend{background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 .5px var(--g-line2)}
+.card .flag{border-color:rgba(255,255,255,.9)}
+.cal-hint{color:var(--muted)}
+
+/* feed */
+.feed{border-radius:30px;overflow:hidden}
+.ig-head{padding:24px 22px 16px}
+.ig-tabs{border-top:1px solid var(--g-line)}
+.grid{gap:4px;padding:0 6px 6px}
+.tile{border-radius:12px;background:rgba(255,255,255,.3)}
+.tile .num,.count,.lowres,.th .ix,.th .vb{background:var(--g-dark);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);border:1px solid rgba(255,255,255,.22);border-radius:999px;color:#fff}
+.pill{-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);border:1px solid rgba(255,255,255,.4)}
+.pill:not(.ok):not(.warn):not(.flag):not(.dark):not(.pubd){background:rgba(255,255,255,.72);color:#111}
+.pill.dark{background:var(--g-dark)}
+.feed-note{border-top:1px solid var(--g-line)}
+
+/* detalhe do post */
+.modal,.dlg{background:var(--g-overlay);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+.sheet{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:32px;box-shadow:var(--g-shadow),0 40px 90px -30px rgba(10,20,40,.45)}
+.art{background:rgba(255,255,255,.22);border-right:1px solid var(--g-line)}
+.stage img{border-radius:12px}
+.stage video{border-radius:12px}
+.navb{background:var(--g-btn-h);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-border);box-shadow:var(--g-shadow-sm);color:var(--ink)}
+.dots i.on{background:var(--ink)}
+.strip button{border-radius:11px}
+.strip button[aria-current="true"]{border-color:var(--ink)}
+.side-head,.side-foot{border-color:var(--g-line);background:transparent}
+.side-head h2{font-size:18px;font-weight:500;letter-spacing:-.015em}
+.caption-box,.slidecap{background:rgba(255,255,255,.5);border:1px solid var(--g-border);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.meta input[type=date],.meta input[type=time],.fld input[type=date],.fld input[type=time],.fld textarea,.compose textarea,.capedit textarea,.slidecap textarea,.puburl,.dlg textarea,.pf .fld textarea{background:var(--g-input);border:1px solid var(--g-line2);border-radius:14px}
+.meta input[type=date],.meta input[type=time]{border-radius:999px;padding:4px 10px}
+.compose textarea:focus,.capedit textarea:focus,.slidecap textarea:focus,.fld textarea:focus,.fld input:focus{outline:none;border-color:color-mix(in srgb,var(--blue) 55%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 14%,transparent)}
+.compose.ajuste textarea{border-color:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 14%,transparent)}
+.decide button{background:var(--g-btn);border:1px solid var(--g-border);border-radius:999px;box-shadow:var(--g-shadow-sm);padding:12px}
+.decide .ok:hover,.decide .ok[aria-pressed="true"]{background:color-mix(in srgb,var(--green) 16%,var(--g-btn-h));border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.decide .warn:hover,.decide .warn[aria-pressed="true"]{background:color-mix(in srgb,var(--red) 14%,var(--g-btn-h));border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.status-badge{border-radius:999px;padding:2px 10px}
+.pubseg{background:rgba(255,255,255,.38);border:1px solid var(--g-border)}
+.pubseg button[aria-pressed="true"]{background:var(--g-sel)}
+.th{border-radius:12px;border-color:var(--g-border)}
+.th .acts{background:var(--g-card)}
+.pick{border-radius:12px;background:rgba(255,255,255,.3)}
+.fmt label{border-radius:999px;background:var(--g-btn);border-color:var(--g-border)}
+.fmt label:has(input:checked){background:var(--g-sel);border-color:var(--ink)}
+.confirm{border-radius:16px}
+.cmt .av{background:color-mix(in srgb,var(--ink) 60%,transparent)}
+.dlg .box{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:28px;box-shadow:var(--g-shadow),0 40px 90px -30px rgba(10,20,40,.45);padding:22px}
+.toast{background:rgba(12,14,18,.78);color:#fff;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
+
+@media (prefers-color-scheme:dark){
+  .chip:hover,.tabs button:hover,.seg button:hover{background:rgba(255,255,255,.07)}
+  .tabs button[aria-selected="true"],.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .day.out{background:rgba(0,0,0,.14)}
+  .st.pend{background:rgba(255,255,255,.08)}
+  .art{background:rgba(0,0,0,.16)}
+  .caption-box,.slidecap{background:rgba(255,255,255,.05);box-shadow:none}
+  .pubseg{background:rgba(255,255,255,.05)}
+  .pill:not(.ok):not(.warn):not(.flag):not(.dark):not(.pubd){background:rgba(20,22,28,.6);color:#fff}
+  .tile{background:rgba(255,255,255,.04)}
+  .avatar{box-shadow:0 0 0 2px rgba(255,255,255,.14),0 4px 14px -4px rgba(0,0,0,.6)!important}
+  .toast{background:rgba(232,229,225,.9);color:#000}
+  .card .flag{border-color:rgba(30,34,43,.9)}
+}
+
+@media (max-width:860px){
+  .top>.wrap{margin-top:10px;border-radius:22px;padding:14px}
+  .sheet{border-radius:0;border:0}
+  .side-head{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+  .art{border-right:0;border-bottom:1px solid var(--g-line)}
+  .cal{border-radius:20px}
+  .day{padding:4px}
+  .card{border-radius:10px}
+  .feed{border-radius:24px}
+}
+@media (max-width:560px){ .filters{border-radius:20px} .day{padding:3px} .card{border-radius:8px} }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--g-bg:rgba(255,255,255,.9); --g-strong:rgba(255,255,255,.97)}
+  @media (prefers-color-scheme:dark){:root{--g-bg:rgba(28,31,38,.95); --g-strong:rgba(26,29,36,.98)}}
+}
+</style>
 <script type="application/json" id="plan-data">{"plan": {"slug": "bacco", "client": "Bacco", "handle": "@baccoarquitetos", "lowres": false, "title": "Aprovação Bacco", "key": "bacco"}, "posts": [{"n": 1, "date": "2026-11-20", "time": "11:00", "format": "Carrossel", "slides": 3, "video": null, "imgs": ["img/p01_1.jpg", "img/p01_2.jpg", "img/p01_3.jpg"], "pt": "Numa PPP, o projeto também é escrito em forma de regra. Em Ananindeua, as diretrizes de construção, mobiliário e equipamentos integram o contrato e orientam o que o parceiro privado deve construir e manter por 25 anos.\n\nA operação segue critérios de sustentabilidade. Biodigestores transformam resíduos orgânicos em gás de cozinha e em fertilizante para a horta escolar. A disponibilidade da infraestrutura é medida por indicadores ligados à remuneração da concessionária.\n\nA diretriz técnica sustenta a qualidade da escola depois da obra.\n\nImagens ilustrativas."}, {"n": 2, "date": "2026-11-23", "time": "11:00", "format": "Imagem", "slides": 1, "video": null, "imgs": ["img/p02_1.jpg"], "pt": "O Arco Tietê é um território de cerca de 16 km por 4 km ao longo do rio, em São Paulo. Reúne as marginais, as linhas ferroviárias e as antigas áreas fabris que estruturaram a ocupação histórica da cidade.\n\nO estudo de viabilidade desenvolvido pela Bacco no chamamento público da Prefeitura partiu da leitura desse território em quatro eixos: socioeconômico, ambiental, mobilidade e acessibilidade, e habitacional. Cada eixo orientou propostas específicas de intervenção.\n\nAntes de propor, o projeto urbano precisa entender o que o território já é. A leitura define as perguntas que o projeto vai responder."}, {"n": 3, "date": "2026-11-25", "time": "11:00", "format": "Carrossel", "slides": 2, "video": null, "imgs": ["img/p03_1.jpg", "img/p03_2.jpg"], "pt": "No Arco Tietê, o perímetro de estudo foi tratado como uma Área de Intervenção Urbana. A partir dele, a Bacco organizou um conjunto de intervenções agrupadas por função.\n\nAs AIUs lineares acompanham os eixos leste-oeste e recebem propostas de transporte coletivo. As transversais tratam das transposições do rio. As culturais e de lazer se apoiam no eixo Tiradentes e no Elevado. As sistêmicas reúnem edifícios-garagem e estruturas para resíduos sólidos.\n\nA AIU é um instrumento urbanístico e também uma ferramenta de projeto. Permite desenhar o território por partes sem perder a lógica do conjunto."}, {"n": 4, "date": "2026-11-27", "time": "11:00", "format": "Imagem", "slides": 1, "video": null, "imgs": ["img/p04_1.jpg"], "pt": "Na segunda fase, o estudo se concentrou no Apoio Urbano Norte. A proposta combinou uma PPP de transporte e uma Operação Urbana Consorciada para induzir o desenvolvimento da região. A PPP previa um BRT de 25 km, com 3 terminais e 39 estações.\n\nSimulações volumétricas em Piqueri, Santos Dumont e Vila Maria testaram a ocupação proposta em cada trecho. O plano habitacional destinou 25% dos recursos da operação urbana à habitação de interesse social.\n\nSimular é verificar se os parâmetros urbanísticos produzem a cidade que o estudo propõe. É a etapa em que o modelo encontra o desenho."}, {"n": 5, "date": "2026-11-30", "time": "11:00", "format": "Imagem", "slides": 1, "video": null, "imgs": ["img/p05_1.jpg"], "pt": "O Procedimento de Manifestação de Interesse, o PMI, é o instrumento pelo qual o poder público abre à iniciativa privada a elaboração dos estudos de uma concessão. Os estudos selecionados informam o edital, e o vencedor da licitação ressarce o custo desses estudos.\n\nNesses estudos, a arquitetura transforma demanda em espaço. Define o programa, dimensiona as áreas, organiza os fluxos e estabelece as fases de investimento. É a partir desse desenho que se estima quanto o projeto vai custar.\n\nPara a Bacco, o estudo de viabilidade já é projeto. As decisões tomadas nessa etapa orientam tudo o que será construído depois."}, {"n": 6, "date": "2026-12-02", "time": "11:00", "format": "Imagem", "slides": 1, "video": null, "imgs": ["img/p06_1.jpg"], "pt": "A estruturação de uma concessão reúne três frentes. A jurídica define o contrato e a matriz de riscos. A econômico-financeira modela investimentos, receitas e retorno. A técnica define o que será construído e como será operado.\n\nA Bacco atua em consórcio com escritórios de advocacia e de modelagem econômica, e responde pelos estudos técnicos e de arquitetura. As três frentes trabalham ao mesmo tempo, porque cada decisão de projeto altera o modelo e o contrato.\n\nUm estudo consistente depende dessa integração. O desenho precisa caber no modelo, e o modelo precisa refletir o desenho."}], "generalFlags": ["Os posts 1 a 6 foram importados do Instagram em 03/12/2026: já estavam publicados. Legendas, datas e horários como aparecem no perfil."], "postFlags": {"p01": ["Publicado no Instagram em 20/11/2026 às 11:00: https://www.instagram.com/baccoarquitetos/p/Df90gMHpTFj/"], "p02": ["Publicado no Instagram em 23/11/2026 às 11:00: https://www.instagram.com/baccoarquitetos/p/Df4oTr5K-w-/"], "p03": ["Publicado no Instagram em 25/11/2026 às 11:00: https://www.instagram.com/baccoarquitetos/p/DgKsjAApR6C/"], "p04": ["Publicado no Instagram em 27/11/2026 às 11:00: https://www.instagram.com/baccoarquitetos/p/Df4oeNxqsOd/"], "p05": ["Publicado no Instagram em 30/11/2026 às 11:00: https://www.instagram.com/baccoarquitetos/p/Df4on4MK8F8/"], "p06": ["Publicado no Instagram em 02/12/2026 às 11:00: https://www.instagram.com/baccoarquitetos/p/Df4o0MzK3tI/"]}}</script>
 <script type="application/json" id="page-source">null</script>
 <script>

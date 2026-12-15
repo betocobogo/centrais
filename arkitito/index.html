@@ -745,6 +745,199 @@ body{letter-spacing:-.003em}
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
+
+<style id="liquid-glass">
+/* ===== liquid glass — superfícies translúcidas sobre fundo desfocado (paleta Cobogó) ===== */
+:root{
+  --g-bg:rgba(255,255,255,.50); --g-strong:rgba(255,255,255,.74); --g-border:rgba(255,255,255,.80);
+  --g-line:rgba(22,32,48,.08); --g-line2:rgba(22,32,48,.14);
+  --g-card:rgba(255,255,255,.70); --g-card-h:rgba(255,255,255,.92); --g-sel:rgba(255,255,255,.96);
+  --g-btn:rgba(255,255,255,.58); --g-btn-h:rgba(255,255,255,.86); --g-input:rgba(255,255,255,.66);
+  --g-dark:rgba(14,18,26,.42); --g-overlay:rgba(24,34,50,.20);
+  --g-blur:blur(22px) saturate(170%); --g-blur-xl:blur(40px) saturate(185%);
+  --g-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 .5px rgba(22,32,48,.06),0 12px 34px -12px rgba(22,38,66,.22);
+  --g-shadow-sm:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(22,32,48,.06),0 4px 12px -6px rgba(22,38,66,.18);
+  --g-primary:rgba(10,12,16,.86); --g-primary-ink:#fff;
+  --g-r:26px;
+  --g-scene:
+    radial-gradient(60vmax 48vmax at 6% -4%,rgba(32,94,201,.22),transparent 62%),
+    radial-gradient(46vmax 40vmax at 96% 6%,rgba(232,229,225,.95),transparent 60%),
+    radial-gradient(52vmax 46vmax at 88% 100%,rgba(50,116,74,.15),transparent 62%),
+    radial-gradient(44vmax 36vmax at 4% 100%,rgba(234,151,66,.12),transparent 62%),
+    linear-gradient(165deg,#EEF2F6 0%,#E1E7EE 52%,#ECEAE6 100%);
+  --g-base:#E6EBF0;
+}
+@media (prefers-color-scheme:dark){:root{
+  --g-bg:rgba(36,40,50,.46); --g-strong:rgba(30,34,43,.74); --g-border:rgba(255,255,255,.12);
+  --g-line:rgba(255,255,255,.07); --g-line2:rgba(255,255,255,.13);
+  --g-card:rgba(48,53,64,.62); --g-card-h:rgba(62,68,80,.78); --g-sel:rgba(255,255,255,.16);
+  --g-btn:rgba(255,255,255,.08); --g-btn-h:rgba(255,255,255,.15); --g-input:rgba(0,0,0,.22);
+  --g-dark:rgba(0,0,0,.45); --g-overlay:rgba(0,0,0,.42);
+  --g-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 .5px rgba(0,0,0,.4),0 16px 40px -14px rgba(0,0,0,.7);
+  --g-shadow-sm:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.35),0 6px 16px -8px rgba(0,0,0,.6);
+  --g-primary:rgba(232,229,225,.92); --g-primary-ink:#000;
+  --g-scene:
+    radial-gradient(60vmax 48vmax at 6% -4%,rgba(32,94,201,.38),transparent 62%),
+    radial-gradient(46vmax 40vmax at 96% 6%,rgba(232,229,225,.08),transparent 60%),
+    radial-gradient(52vmax 46vmax at 88% 100%,rgba(50,116,74,.22),transparent 62%),
+    radial-gradient(44vmax 36vmax at 4% 100%,rgba(234,151,66,.12),transparent 62%),
+    linear-gradient(165deg,#0D1118 0%,#0A0D13 55%,#100F0D 100%);
+  --g-base:#0B0E14;
+}}
+html{background:var(--g-base)}
+body{background:transparent!important;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--g-scene);pointer-events:none}
+.g-glass{background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-border);box-shadow:var(--g-shadow)}
+
+:root{
+  --surface:var(--g-card); --sunken:rgba(255,255,255,.42); --bg:rgba(255,255,255,.34);
+  --line:var(--g-line); --line-strong:var(--g-line2); --overlay:var(--g-overlay);
+  --shadow:var(--g-shadow-sm);
+}
+@media (prefers-color-scheme:dark){:root{ --surface:var(--g-card); --sunken:rgba(255,255,255,.07); --bg:rgba(0,0,0,.18); --line:var(--g-line); --line-strong:var(--g-line2); --overlay:var(--g-overlay); --shadow:var(--g-shadow-sm) }}
+
+/* superfícies de vidro */
+.top>.wrap,.tabs,.filters,.seg,.cal,.feed,.internal,.notice,.sync{
+  background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  border:1px solid var(--g-border);box-shadow:var(--g-shadow)}
+
+/* cabeçalho flutuante */
+.top{background:transparent!important;border-bottom:0;position:relative;z-index:30}
+.top>.wrap{max-width:1328px;width:calc(100% - 2*max(16px,env(safe-area-inset-left,0px)));margin:16px auto 0;padding:16px 18px 16px 20px;border-radius:var(--g-r)}
+.client h1{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.client .sub{font-size:13px}
+.avatar{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 4px 14px -4px rgba(0,0,0,.25)!important}
+
+/* botões em pílula de vidro */
+.btn,.addbtn,.namebox,.iconbtn{background:var(--g-btn);border:1px solid var(--g-border);box-shadow:var(--g-shadow-sm);color:var(--ink);border-radius:999px}
+.btn:hover,.addbtn:hover,.iconbtn:hover{background:var(--g-btn-h);border-color:var(--g-border)}
+.btn{padding:8px 15px}
+.btn.sm{padding:5px 12px}
+.btn.primary{background:var(--g-primary);border-color:rgba(255,255,255,.18);color:var(--g-primary-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 20px -8px rgba(0,0,0,.45)}
+.btn.primary:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.btn[disabled]{opacity:.5}
+.iconbtn{width:34px;height:34px;color:var(--ink)}
+.namebox{padding-left:14px}
+.namebox input::placeholder{color:var(--faint)}
+.addbtn{color:var(--ink)}
+.menu{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:18px;box-shadow:var(--g-shadow);padding:6px}
+.menu button{border-radius:12px}
+.menu button:hover{background:var(--g-sel)}
+
+/* barra: abas, filtros e segmentos em cápsulas */
+.bar .wrap{padding-block:18px 10px}
+.tabs,.seg,.filters{border-radius:999px;padding:4px;gap:2px}
+.filters{display:inline-flex}
+.tabs button,.seg button,.chip{border:0;background:transparent;border-radius:999px;color:var(--muted);box-shadow:none}
+.tabs button{padding:7px 16px}
+.chip{padding:6px 12px 6px 10px}
+.chip:hover,.tabs button:hover,.seg button:hover{background:rgba(255,255,255,.35);color:var(--ink)}
+.tabs button[aria-selected="true"],.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--g-sel);color:var(--ink);font-weight:500;box-shadow:0 1px 3px rgba(22,32,48,.10),0 0 0 .5px rgba(22,32,48,.05)}
+.chip[aria-pressed="true"] b{color:var(--muted);opacity:1}
+.sync{border-radius:999px;padding:6px 12px}
+
+/* avisos e painel interno */
+.notice,.internal{border-radius:20px}
+.notice.local,.internal,.intflags{background:color-mix(in srgb,var(--orange) 13%,var(--g-bg));border-color:color-mix(in srgb,var(--orange) 30%,var(--g-border))}
+.intflags{border-radius:16px;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.rbtn{border-radius:999px;background:var(--g-btn);border-color:var(--g-border)}
+
+/* calendário */
+.cal-toolbar{gap:10px 12px;padding:14px 0}
+.cal-title{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.cal{border-radius:var(--g-r);overflow:hidden}
+.cal-head{border-bottom:1px solid var(--g-line)}
+.cal-head div{padding:12px 12px 10px}
+.day{border-color:var(--g-line);background:transparent;padding:7px}
+.day.out{background:rgba(255,255,255,.16)}
+.day.drop{background:color-mix(in srgb,var(--blue) 12%,transparent);box-shadow:inset 0 0 0 2px var(--blue)}
+.dnum{border-radius:999px;padding:2px 7px}
+.day.today .dnum{background:var(--g-primary);color:var(--g-primary-ink)}
+.card{background:var(--g-card);border:1px solid var(--g-border);border-radius:14px;box-shadow:var(--g-shadow-sm);transition:background .15s,transform .15s,box-shadow .15s}
+.card:hover{background:var(--g-card-h);border-color:var(--g-border);transform:translateY(-1px);box-shadow:var(--g-shadow)}
+.card img,.card video,.card .ph{border-radius:9px!important}
+.st,.card .st{border-radius:999px;padding:1px 7px}
+.st.pend{background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 .5px var(--g-line2)}
+.card .flag{border-color:rgba(255,255,255,.9)}
+.cal-hint{color:var(--muted)}
+
+/* feed */
+.feed{border-radius:30px;overflow:hidden}
+.ig-head{padding:24px 22px 16px}
+.ig-tabs{border-top:1px solid var(--g-line)}
+.grid{gap:4px;padding:0 6px 6px}
+.tile{border-radius:12px;background:rgba(255,255,255,.3)}
+.tile .num,.count,.lowres,.th .ix,.th .vb{background:var(--g-dark);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);border:1px solid rgba(255,255,255,.22);border-radius:999px;color:#fff}
+.pill{-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);border:1px solid rgba(255,255,255,.4)}
+.pill:not(.ok):not(.warn):not(.flag):not(.dark):not(.pubd){background:rgba(255,255,255,.72);color:#111}
+.pill.dark{background:var(--g-dark)}
+.feed-note{border-top:1px solid var(--g-line)}
+
+/* detalhe do post */
+.modal,.dlg{background:var(--g-overlay);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+.sheet{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:32px;box-shadow:var(--g-shadow),0 40px 90px -30px rgba(10,20,40,.45)}
+.art{background:rgba(255,255,255,.22);border-right:1px solid var(--g-line)}
+.stage img{border-radius:12px}
+.stage video{border-radius:12px}
+.navb{background:var(--g-btn-h);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-border);box-shadow:var(--g-shadow-sm);color:var(--ink)}
+.dots i.on{background:var(--ink)}
+.strip button{border-radius:11px}
+.strip button[aria-current="true"]{border-color:var(--ink)}
+.side-head,.side-foot{border-color:var(--g-line);background:transparent}
+.side-head h2{font-size:18px;font-weight:500;letter-spacing:-.015em}
+.caption-box,.slidecap{background:rgba(255,255,255,.5);border:1px solid var(--g-border);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.meta input[type=date],.meta input[type=time],.fld input[type=date],.fld input[type=time],.fld textarea,.compose textarea,.capedit textarea,.slidecap textarea,.puburl,.dlg textarea,.pf .fld textarea{background:var(--g-input);border:1px solid var(--g-line2);border-radius:14px}
+.meta input[type=date],.meta input[type=time]{border-radius:999px;padding:4px 10px}
+.compose textarea:focus,.capedit textarea:focus,.slidecap textarea:focus,.fld textarea:focus,.fld input:focus{outline:none;border-color:color-mix(in srgb,var(--blue) 55%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 14%,transparent)}
+.compose.ajuste textarea{border-color:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 14%,transparent)}
+.decide button{background:var(--g-btn);border:1px solid var(--g-border);border-radius:999px;box-shadow:var(--g-shadow-sm);padding:12px}
+.decide .ok:hover,.decide .ok[aria-pressed="true"]{background:color-mix(in srgb,var(--green) 16%,var(--g-btn-h));border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.decide .warn:hover,.decide .warn[aria-pressed="true"]{background:color-mix(in srgb,var(--red) 14%,var(--g-btn-h));border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.status-badge{border-radius:999px;padding:2px 10px}
+.pubseg{background:rgba(255,255,255,.38);border:1px solid var(--g-border)}
+.pubseg button[aria-pressed="true"]{background:var(--g-sel)}
+.th{border-radius:12px;border-color:var(--g-border)}
+.th .acts{background:var(--g-card)}
+.pick{border-radius:12px;background:rgba(255,255,255,.3)}
+.fmt label{border-radius:999px;background:var(--g-btn);border-color:var(--g-border)}
+.fmt label:has(input:checked){background:var(--g-sel);border-color:var(--ink)}
+.confirm{border-radius:16px}
+.cmt .av{background:color-mix(in srgb,var(--ink) 60%,transparent)}
+.dlg .box{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur-xl);backdrop-filter:var(--g-blur-xl);border:1px solid var(--g-border);border-radius:28px;box-shadow:var(--g-shadow),0 40px 90px -30px rgba(10,20,40,.45);padding:22px}
+.toast{background:rgba(12,14,18,.78);color:#fff;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
+
+@media (prefers-color-scheme:dark){
+  .chip:hover,.tabs button:hover,.seg button:hover{background:rgba(255,255,255,.07)}
+  .tabs button[aria-selected="true"],.seg button[aria-pressed="true"],.chip[aria-pressed="true"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .day.out{background:rgba(0,0,0,.14)}
+  .st.pend{background:rgba(255,255,255,.08)}
+  .art{background:rgba(0,0,0,.16)}
+  .caption-box,.slidecap{background:rgba(255,255,255,.05);box-shadow:none}
+  .pubseg{background:rgba(255,255,255,.05)}
+  .pill:not(.ok):not(.warn):not(.flag):not(.dark):not(.pubd){background:rgba(20,22,28,.6);color:#fff}
+  .tile{background:rgba(255,255,255,.04)}
+  .avatar{box-shadow:0 0 0 2px rgba(255,255,255,.14),0 4px 14px -4px rgba(0,0,0,.6)!important}
+  .toast{background:rgba(232,229,225,.9);color:#000}
+  .card .flag{border-color:rgba(30,34,43,.9)}
+}
+
+@media (max-width:860px){
+  .top>.wrap{margin-top:10px;border-radius:22px;padding:14px}
+  .sheet{border-radius:0;border:0}
+  .side-head{background:var(--g-strong);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+  .art{border-right:0;border-bottom:1px solid var(--g-line)}
+  .cal{border-radius:20px}
+  .day{padding:4px}
+  .card{border-radius:10px}
+  .feed{border-radius:24px}
+}
+@media (max-width:560px){ .filters{border-radius:20px} .day{padding:3px} .card{border-radius:8px} }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--g-bg:rgba(255,255,255,.9); --g-strong:rgba(255,255,255,.97)}
+  @media (prefers-color-scheme:dark){:root{--g-bg:rgba(28,31,38,.95); --g-strong:rgba(26,29,36,.98)}}
+}
+</style>
 <script type="application/json" id="plan-data">{"plan": {"slug": "arkitito", "client": "Arkitito", "handle": "@arkitito", "lowres": false, "title": "Aprovação Arkitito", "key": "arkitito"}, "posts": [{"n": 1, "date": "2026-11-20", "time": "11:00", "format": "Carrossel", "slides": 7, "video": null, "imgs": ["img/p01_1.jpg", "img/p01_2.jpg", "img/p01_3.jpg", "img/p01_4.jpg", "img/p01_5.jpg", "img/p01_6.jpg", "img/p01_7.jpg"], "pt": "A ardósia conduz. A pastilha assina.\n\nArdósia no térreo e nas circulações. Madeira escura nos quartos. Mármores e pastilhas nos banheiros, com uma paginação marcante na suíte principal.\n\nUma paleta curta, cada material no seu lugar.\n\nFotos: @victorcollor"}, {"n": 2, "date": "2026-11-24", "time": "11:00", "format": "Reel", "slides": 1, "video": null, "imgs": ["img/p02_1.jpg"], "pt": "Dois irmãos. Duas formações. A mesma inquietude.\n\nO Arkitito nasceu da vontade de questionar o estabelecido e reinventar a própria linguagem a cada projeto. Essa atitude levou nosso trabalho além das fronteiras.\n\nE seguimos fazendo a mesma pergunta: por que não?"}, {"n": 3, "date": "2026-11-25", "time": "11:00", "format": "Carrossel", "slides": 5, "video": null, "imgs": ["img/p03_1.jpg", "img/p03_2.jpg", "img/p03_3.jpg", "img/p03_4.jpg", "img/p03_5.jpg"], "pt": "Casa Butantã, em processo.\n\nUm terreno em declive e a cidade inteira no horizonte.\n\nA casa sobe a encosta em camadas. Na rua, o cobogó filtra a luz e protege a garagem. No alto, o volume verde ganha pé-direito duplo, estrutura metálica aparente e uma grande fachada de vidro voltada para a vista.\n\nPor dentro, piso de terracota, madeira clara e uma escada amarela em chapa perfurada ligando os níveis.\n\nUma casa que sobe para ver a cidade."}, {"n": 4, "date": "2026-11-27", "time": "11:00", "format": "Carrossel", "slides": 7, "video": null, "imgs": ["img/p04_1.jpg", "img/p04_2.jpg", "img/p04_3.jpg", "img/p04_4.jpg", "img/p04_5.jpg", "img/p04_6.jpg", "img/p04_7.jpg"], "pt": "Brinquedoteca na sala. Por que não?\n\nNa Casa e Jardim, o apartamento de 240 m² que projetamos nos Jardins para uma família com duas filhas pequenas. Tiramos as divisórias da área social e criamos um living contínuo, cheio de luz, onde estar, cozinha e brincar dividem o mesmo espaço sem perder identidade. Cor em tudo, arte brasileira nas paredes e memória em cada camada.\n\nUma casa que cresce junto com quem mora nela.  Fotos: @deiasoares.foto"}, {"n": 5, "date": "2026-11-30", "time": "11:00", "format": "Carrossel", "slides": 6, "video": null, "imgs": ["img/p05_1.jpg", "img/p05_2.jpg", "img/p05_3.jpg", "img/p05_4.jpg", "img/p05_5.jpg", "img/p05_6.jpg"], "pt": "Vermelho onde ninguém espera.\n\nNa Casa Votupoca, ele já aparece na entrada. Na Anambe, sobe pela escada. Na Toca, aparece no banheiro. Na Anambé, contorna as janelas, Na Trem, vira escultura. Na Vinho, toma a bancada.\n\nSeis casas, seis jeitos de usar a mesma cor.  Casa Votupoca – foto: @omanuelsa\nCasa Anambe – foto: @carolina.lacaz\nCasa Toca – foto: @franparente\nCasa Lechuza – foto: @faiani\nCasa Trem – foto: @franparente\nCasa Vinho – foto: @faiani"}, {"n": 6, "date": "2026-12-02", "time": "11:00", "format": "Carrossel", "slides": 7, "video": null, "imgs": ["img/p06_1.jpg", "img/p06_2.jpg", "img/p06_3.jpg", "img/p06_4.jpg", "img/p06_5.jpg", "img/p06_6.jpg", "img/p06_7.jpg"], "pt": "Novembro em ritmo de pesquisa.\n\nRodamos showrooms. Na @fahrerdesign, tapetes de desenho orgânico, mármore e vidro texturizado. Na @uniflexgabriel, soluções em controle de luz. Repertório de material se constrói com o olho e com a mão.\n\nNa @laufenrocasaopaulogallery, a noite Experience Tomorrow com a @laufen_brasil. O banheiro como espaço de design, e o que vem pela frente.\n\nDe São Paulo para Araras. Visitamos o Teatro Estadual, projeto de Oscar Niemeyer inaugurado em 1991. Volumes brancos, portas amarelas e azuis, a marquise vermelha em curva. Ousadia que atravessa décadas sem perder força. Pequenas novidades em breve.\n\nPara fechar, obras em andamento e novas fotos com @kokpedro.\n\nUm mês olhando para fora para projetar melhor aqui dentro. Seguimos."}, {"n": 7, "date": "2026-12-04", "time": "11:00", "format": "Reel", "slides": 1, "video": null, "imgs": ["img/p07_1.jpg"], "pt": "Não projetamos paredes. Criamos possibilidades.\n\nCada projeto é uma chance de reinventar. Escutamos, experimentamos e levamos cada ideia até o limite do possível.\n\nReinvenção, ousadia, criatividade. Cada lugar que tocamos carrega personalidade."}, {"n": 8, "date": "2026-12-07", "time": null, "format": "Carrossel", "slides": 7, "video": null, "imgs": ["img/p08_1.jpg", "img/p08_2.jpg", "img/p08_3.jpg", "img/p08_4.jpg", "img/p08_5.jpg", "img/p08_6.jpg", "img/p08_7.jpg"], "pt": "Primeiro veio a passagem. Depois, a libélula.\n\nNa Serrinha, em Bragança Paulista, o projeto partiu de um caminho, o trajeto que leva a comunidade até o riacho. Ao redor desse eixo, quatro volumes se organizam dois a dois e descem o terreno em direção ao vale. O desenho do inseto apareceu sozinho. No lugar dos olhos, uma praça elevada com um banco de 160 graus que acompanha todas as luzes do dia.\n\nSobre as quatro asas, tetos-jardins que ninguém desenhou. As espécies nascem das sementes do solo e das que chegam com o vento, as abelhas, os pássaros e as formigas. Os recortes da planta criam sombra para a mata nativa, que volta a ocupar uma terra antes tomada pelo gado.\n\nAqui, o caminho importa mais que os volumes.\n\nFotos: @joanafranca"}, {"n": 9, "date": "2026-12-09", "time": null, "format": "Carrossel", "slides": 7, "video": null, "imgs": ["img/p09_1.jpg", "img/p09_2.jpg", "img/p09_3.jpg", "img/p09_4.jpg", "img/p09_5.jpg", "img/p09_6.jpg", "img/p09_7.jpg"], "pt": "Por dentro, a luz faz o resto.\n\nNa parte alta, quatro quartos e dois banheiros. Junto à praça, a sala e o ateliê, abertos um para o outro. O cimento queimado amarelo corre contínuo pelo piso e aquece a casa de ponta a ponta.\n\nSobre a cozinha, um rasgo no teto deixa a luz deslizar pela parede goiaba. Pelos óculos circulares, feixes concentrados marcam os lugares de trabalho e de pausa. Caixilhos rosados, marcenaria oliva, móveis leves. Ao longo do dia, a casa muda de tom com o sol.\n\nAconchego, aqui, é feito de cor e de luz.\n\nFotos: @joanafranca"}, {"n": 10, "date": "2026-12-11", "time": null, "format": "Carrossel", "slides": 7, "video": null, "imgs": ["img/p10_1.jpg", "img/p10_2.jpg", "img/p10_3.jpg", "img/p10_4.jpg", "img/p10_5.jpg", "img/p10_6.jpg", "img/p10_7.jpg"], "pt": "Feita à mão, tijolo por tijolo.\n\nConstruímos a Casa Libélula com mão de obra da região, que domina a construção tradicional em blocos e argamassa. Dentro e fora, as paredes recebem massa de mão. A argamassa é alisada manualmente e ganha um ritmo e uma textura que só o gesto produz.\n\nNo piso, cimento queimado, técnica clássica das casas rurais brasileiras. No teto, placas de concreto à vista. Cada material aparece como é.\n\nUma casa que se mostra inteira. Sem esconder nada.\n\nFotos: @joanafranca"}, {"n": 11, "date": "2026-12-14", "time": null, "format": "Carrossel", "slides": 7, "video": null, "imgs": ["img/p11_1.jpg", "img/p11_2.jpg", "img/p11_3.jpg", "img/p11_4.jpg", "img/p11_5.jpg", "img/p11_6.jpg", "img/p11_7.jpg"], "pt": "Casa Libélula na revista Projeto.\n\nNa Serrinha, em Bragança Paulista, uma casa e ateliê que nasce de um caminho. Quatro volumes se organizam ao redor de uma passagem central e descem o terreno em direção ao vale. Sobre eles, tetos-jardins que devolvem o solo à mata. Por dentro, massa de mão, cimento queimado amarelo e o trabalho de quem constrói na região.\n\nUma arquitetura que pousa no lugar sem se impor.\n\nFotos: @joanafranca"}, {"n": 12, "date": "2026-12-16", "time": null, "format": "Reel", "slides": 1, "video": null, "imgs": ["img/p12_1.jpg"], "pt": "Nenhuma assinatura repetida.\n\nCada projeto nasce do seu lugar e de quem vai vivê-lo. Na Casa Avião e na Casa das Araucárias, contextos diferentes levaram a respostas próprias.\n\nSingularidade como regra."}, {"n": 13, "date": "2026-12-18", "time": null, "format": "Carrossel", "slides": 7, "video": null, "imgs": ["img/p13_1.jpg", "img/p13_2.jpg", "img/p13_3.jpg", "img/p13_4.jpg", "img/p13_5.jpg", "img/p13_6.jpg", "img/p13_7.jpg"], "pt": "Dezembro chegou e a sala de estar mudou de endereço. Agora ela fica na beira d’água. Sete casas para quem leva o verão a sério.\n\nO protetor solar fica por sua conta.\n\nCasa Anambé – foto: @carolina.lacaz\nCasa Vila Nova – foto: @victorcollor\nCasa Piedade – foto: @omanuelsa\nCasa Atibaia – foto: @omanuelsa\nCasa Campos – foto: @vivispaco\nCasa Marquês – foto: @faiani\nCasa Bolivar – foto: @evelynmullerfotos"}, {"n": 14, "date": "2026-12-22", "time": null, "format": "Imagem", "slides": 1, "video": null, "imgs": ["img/p14_1.jpg"], "pt": "Retrospectiva"}, {"n": 15, "date": "2026-12-24", "time": null, "format": "Imagem", "slides": 1, "video": null, "imgs": ["img/p15_1.jpg"], "pt": "Boas festas!\n\nQue esta época traga encontros, mesas cheias e tempo para celebrar com quem importa.\n\nObrigado a todos que estiveram com a gente este ano. Um feliz Natal e um próximo ano cheio de alegria."}, {"n": 16, "date": "2026-12-31", "time": null, "format": "Reel", "slides": 1, "video": null, "imgs": ["img/p16_1.jpg"], "pt": "Obrigado 2026!\n\nNos vemos em 2027 :)"}, {"n": 17, "date": "2027-01-04", "time": null, "format": "Carrossel", "slides": 7, "video": null, "imgs": ["img/p17_1.jpg", "img/p17_2.jpg", "img/p17_3.jpg", "img/p17_4.jpg", "img/p17_5.jpg", "img/p17_6.jpg", "img/p17_7.jpg"], "pt": "A cor organiza. O espaço fica livre.\n\nDois andares, somando 1200 m², para a Loggi, nos arredores de São Paulo. Da diretoria ao atendimento, todo mundo no mesmo ambiente, integrado e flexível. Não levantamos barreiras. A cor faz o zoneamento, define cada área e mantém tudo aberto e conectado.\n\nUm escritório jovem, que dá forma ao jeito como a empresa funciona.\n\nFotos: @vivispaco"}, {"n": 18, "date": "2027-01-06", "time": null, "format": "Carrossel", "slides": 7, "video": null, "imgs": ["img/p18_1.jpg", "img/p18_2.jpg", "img/p18_3.jpg", "img/p18_4.jpg", "img/p18_5.jpg", "img/p18_6.jpg", "img/p18_7.jpg"], "pt": "Bar, loja e ponto de encontro. Tudo ao mesmo tempo.\n\nPerto do Largo da Batata, o Void mistura bar e loja e funciona como espaço cultural para o público jovem. Linguagem simples, espírito underground e uma planta pensada para os usos se misturarem.\n\nO espaço não dita o que acontece. Ele abre caminho.\n\nFotos: @vivispaco"}, {"n": 19, "date": "2027-01-08", "time": null, "format": "Carrossel", "slides": 6, "video": null, "imgs": ["img/p19_1.jpg", "img/p19_2.jpg", "img/p19_3.jpg", "img/p19_4.jpg", "img/p19_5.jpg", "img/p19_6.jpg"], "pt": "Primeiro a infância.\n\nA Escola da Família nasceu da visão antroposófica da pedagogia Waldorf para receber os filhos dos funcionários da Wheaton Vidros, em São Bernardo do Campo. Uma casa grande, com espaços e mobiliário pensados e construídos para a primeira infância, a fase mais importante do desenvolvimento humano.\n\nAqui, a arquitetura também educa.\n\nFotos: @carolina.lacaz"}], "generalFlags": ["Os posts 1 a 6 (e o 7, em 04/12/2026) foram importados do Instagram em 03/12/2026: já estavam publicados. Legendas, datas e horários como aparecem no perfil.", "Planejamento de dezembro (Linhas 1 a 4) incluído em 07/12/2026: os POSTS 1 a 12 do PDF aparecem na central como #8 a #19 (07/12/2026 a 08/01/2027). O planejamento não traz horários."], "postFlags": {"p01": ["Publicado no Instagram em 20/11/2026 às 11:00: https://www.instagram.com/arkitito/p/Df90dhdJZZd/"], "p02": ["Publicado no Instagram em 24/11/2026 às 11:00: https://www.instagram.com/arkitito/reel/DgIHouYK7yZ/", "Reel importado só com a capa: o Instagram não permite baixar o vídeo. Para ver o vídeo, abra o link do post."], "p03": ["Publicado no Instagram em 25/11/2026 às 11:00: https://www.instagram.com/arkitito/p/DgKsiYvJeZ2/"], "p04": ["Publicado no Instagram em 27/11/2026 às 11:00: https://www.instagram.com/arkitito/p/DgP2F0XJbOW/"], "p05": ["Publicado no Instagram em 30/11/2026 às 11:00: https://www.instagram.com/arkitito/p/DgXkgelpW0o/"], "p06": ["Publicado no Instagram em 02/12/2026 às 11:00: https://www.instagram.com/arkitito/p/DgcuG1uJR7u/"], "p07": ["Publicado no Instagram em 04/12/2026 às 11:00: https://www.instagram.com/arkitito/reel/Dgh3o5Bz8Zq/", "Reel importado só com a capa: o Instagram não permite baixar o vídeo. Para ver o vídeo, abra o link do post."], "p11": ["A legenda apresenta a Casa Libélula na revista Projeto: confirmar se o perfil da revista deve ser marcado (@)."], "p12": ["Formato: o PDF mostra a capa no feed e duas imagens verticais (9:16), a capa vertical e um quadro da Casa Avião, como num Reel. Lançado como Reel; o vídeo não veio com o planejamento.", "A legenda cita a Casa Avião e a Casa das Araucárias, mas as imagens do planejamento mostram só a Casa Avião.", "Sem crédito de fotos; os demais posts com fotos de projeto trazem “Fotos: @…”."], "p13": ["Sete casas nos créditos e sete imagens: conferir se a ordem dos créditos corresponde à ordem das imagens no carrossel."], "p14": ["Legenda com uma palavra só (“Retrospectiva”): parece incompleta.", "Só a capa aparece no planejamento. Se a retrospectiva for carrossel ou Reel, faltam as demais artes ou o vídeo."], "p15": ["A arte usa uma foto de interior sem crédito na legenda."], "p16": ["Formato: o PDF mostra a capa no feed e a mesma arte em versão vertical (9:16), como num Reel. Lançado como Reel; o vídeo não veio com o planejamento.", "A arte usa uma foto de projeto sem crédito na legenda."]}}</script>
 <script type="application/json" id="page-source">null</script>
 <script>
