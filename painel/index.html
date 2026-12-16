@@ -259,6 +259,62 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--g-sce
   @media (prefers-color-scheme:dark){:root{--g-bg:rgba(28,31,38,.95); --g-strong:rgba(26,29,36,.98)}}
 }
 </style>
+<style id="calendario">
+/* ===== visão de calendário: posts de todos os clientes por dia ===== */
+.seg{display:inline-flex;gap:2px;background:rgba(255,255,255,.3);border:1px solid var(--g-border);border-radius:999px;padding:3px;margin-bottom:16px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 16px;font-size:13.5px;font-weight:500;color:var(--muted)}
+.seg button:hover{background:rgba(255,255,255,.4)}
+.seg button[aria-pressed="true"]{background:var(--g-sel);color:var(--ink);box-shadow:0 1px 3px rgba(22,32,48,.1)}
+.cal{border-radius:24px;background:var(--g-bg);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid var(--g-border);box-shadow:var(--g-shadow);overflow:hidden}
+.cal-bar{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;flex-wrap:wrap}
+.cal-bar h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em;min-width:150px}
+.cal-nav{display:flex;gap:4px;margin-right:auto}
+.cal-nav .btn{padding:5px 11px}
+.cal-count{display:flex;gap:6px;flex-wrap:wrap}
+.cal-filter{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 16px 12px}
+.cf{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--g-border);background:var(--g-btn);border-radius:999px;padding:3px 11px 3px 3px;font-size:12.5px;font-weight:500;box-shadow:var(--g-shadow-sm)}
+.cf img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+.cf[aria-pressed="false"]{opacity:.42;box-shadow:none;background:transparent}
+.cf[aria-pressed="false"] img{filter:grayscale(1)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--g-line)}
+.cal-wd{padding:7px 8px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:600;border-bottom:1px solid var(--g-line);border-right:1px solid var(--g-line)}
+.cal-day{min-height:116px;padding:6px 5px 7px;border-right:1px solid var(--g-line);border-bottom:1px solid var(--g-line);display:flex;flex-direction:column;gap:3px;min-width:0}
+.cal-grid>:nth-child(7n){border-right:0}
+.cal-day.we{background:rgba(255,255,255,.14)}
+.cal-day.out{background:rgba(22,32,48,.025)}
+.cal-day.out .dn,.cal-day.out .ev{opacity:.5}
+.cal-day.past:not(.today) .dn b{color:var(--faint)}
+.dn{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 2px 2px}
+.dn b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.cal-day.today .dn b{background:var(--ink);color:var(--bg);border-radius:999px;padding:0 7px}
+.dn small{font-size:11px;color:var(--faint)}
+.ev{display:flex;align-items:center;gap:5px;min-width:0;padding:2px 6px 2px 2px;border-radius:7px;background:var(--g-card);border-left:3px solid var(--c);text-decoration:none;font-size:11.5px;line-height:1.3}
+.ev:hover{background:var(--g-card-h)}
+.ev img{width:20px;height:20px;border-radius:5px;object-fit:cover;flex:none;margin-left:1px;background:var(--sunken)}
+.ev span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.ok{--c:var(--ok)} .ev.pend{--c:var(--faint)} .ev.warn{--c:var(--warn)}
+.ev.pub span::before{content:"✓ ";color:var(--ok);font-weight:600}
+.ev.hid{opacity:.55;background:transparent;outline:1px dashed var(--g-line2);outline-offset:-1px}
+.cal-legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 16px 14px;font-size:11.5px;color:var(--faint)}
+.cal-legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:var(--c)}
+.cal-legend .lh::before{background:transparent;outline:1px dashed var(--faint);outline-offset:-1px}
+.cal-list{display:none;border-top:1px solid var(--g-line)}
+.cl-day{padding:10px 14px 4px;font-size:12.5px;color:var(--muted);font-weight:600}
+.cl-day.today{color:var(--ink)}
+.cal-list a{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;text-decoration:none}
+.cal-list a:hover{background:rgba(255,255,255,.4)}
+.cal-list a img{width:36px;height:36px;border-radius:8px;object-fit:cover;background:var(--sunken)}
+.cal-list a .t{min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-list a .t small{display:block;color:var(--muted);font-size:12px}
+.cal-list a.hid{opacity:.55}
+.cal-empty{padding:18px 16px;color:var(--muted)}
+@media (max-width:720px){ .cal-grid{display:none} .cal-list{display:block} }
+@media (prefers-color-scheme:dark){
+  .seg{background:rgba(255,255,255,.04)} .seg button:hover{background:rgba(255,255,255,.07)}
+  .cal-day.we{background:rgba(255,255,255,.02)} .cal-day.out{background:rgba(0,0,0,.18)}
+  .cal-list a:hover{background:rgba(255,255,255,.05)}
+}
+</style>
 
 </head>
 <body>
@@ -289,6 +345,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--g-sce
   <div class="summary" id="summary"></div>
   <div class="layout">
     <div>
+      <div class="seg" id="views" role="group" aria-label="Visão">
+        <button type="button" data-v="geral" aria-pressed="true">Visão geral</button>
+        <button type="button" data-v="cal" aria-pressed="false">Calendário</button>
+      </div>
+      <div id="v-geral">
       <section class="sect">
         <div class="sect-head"><h2>Precisa de atenção</h2><span class="muted">próximos 7 dias, sem aprovação</span></div>
         <div class="att" id="att"></div>
@@ -296,6 +357,24 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--g-sce
       <section class="sect">
         <div class="sect-head"><h2>Clientes</h2><span class="muted" id="cards-note"></span></div>
         <div class="cards" id="cards"><div class="loading">Carregando as centrais…</div></div>
+      </section>
+      </div>
+      <section class="sect" id="v-cal" hidden>
+        <div class="cal">
+          <div class="cal-bar">
+            <h3 id="cal-title"></h3>
+            <div class="cal-nav">
+              <button class="btn sm" type="button" id="cal-prev" aria-label="Mês anterior">‹</button>
+              <button class="btn sm" type="button" id="cal-today">Hoje</button>
+              <button class="btn sm" type="button" id="cal-next" aria-label="Próximo mês">›</button>
+            </div>
+            <div class="cal-count" id="cal-count"></div>
+          </div>
+          <div class="cal-filter" id="cal-filter"></div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="cal-list" id="cal-list"></div>
+          <div class="cal-legend"><span style="--c:var(--ok)">aprovado (✓ publicado)</span><span style="--c:var(--faint)">pendente</span><span style="--c:var(--warn)">ajuste solicitado</span><span class="lh">oculto para o cliente</span></div>
+        </div>
       </section>
     </div>
     <aside class="feed" id="feed" aria-label="Atividade dos clientes">
@@ -375,13 +454,13 @@ async function loadDB(){
 }
 function postsOf(c){
   const D=S.db[c.key], st=S.static[c.key]||{posts:[]};
-  const base=(st.posts||[]).map(p=>({id:"p"+pad(p.n), n:p.n, date:p.date, format:p.format, pt:p.pt}));
-  const cus=Object.entries(D.custom).filter(([,v])=>v&&/^\d{4}-\d{2}-\d{2}$/.test(v.date||"")).map(([id,v])=>({id, n:999, date:v.date, format:v.format||"Carrossel", pt:v.pt, custom:true}));
+  const base=(st.posts||[]).map(p=>({id:"p"+pad(p.n), n:p.n, date:p.date, format:p.format, pt:p.pt, time:p.time, thumb:Array.isArray(p.imgs)&&p.imgs[0]||null}));
+  const cus=Object.entries(D.custom).filter(([,v])=>v&&/^\d{4}-\d{2}-\d{2}$/.test(v.date||"")).map(([id,v])=>({id, n:999, date:v.date, format:v.format||"Carrossel", pt:v.pt, time:v.time, custom:true}));
   return base.concat(cus).map(p=>{
     const s=D.posts[p.id]||{}, cap=D.captions[p.id];
     const pt=(cap&&typeof cap.pt==="string")?cap.pt:p.pt;
     const o=D.outcome[p.id]||{}, published=o.state==="published", dropped=o.state==="dropped";
-    return {...p, date:(s.date&&/^\d{4}-\d{2}-\d{2}$/.test(s.date))?s.date:p.date, status:published?"ok":["ok","warn","pend"].includes(s.status)?s.status:"pend", title:titleOf(pt), hidden:!!(D.hidden[p.id]&&D.hidden[p.id].hidden), published, dropped};
+    return {...p, time:(s.time&&/^\d{1,2}:\d{2}$/.test(s.time))?s.time:(/^\d{1,2}:\d{2}$/.test(p.time||"")?p.time:""), date:(s.date&&/^\d{4}-\d{2}-\d{2}$/.test(s.date))?s.date:p.date, status:published?"ok":["ok","warn","pend"].includes(s.status)?s.status:"pend", title:titleOf(pt), hidden:!!(D.hidden[p.id]&&D.hidden[p.id].hidden), published, dropped};
   }).sort((a,b)=>a.date.localeCompare(b.date)||a.n-b.n);
 }
 function summaryOf(c){
@@ -429,6 +508,7 @@ function render(){
   // clientes
   $("#cards").innerHTML = sums.map(({c,s})=>cardHTML(c,s,today)).join("");
   $("#cards-note").textContent = `aprovado até = última data aprovada em sequência a partir de hoje`;
+  if (CAL.view==="cal") renderCal();
   renderFeed();
 }
 function coverTag(s){
@@ -506,6 +586,72 @@ function subscribe(){
   }).subscribe(st=>{ const l=$("#live"); S.live = st==="SUBSCRIBED"; l.classList.toggle("off",!S.live); l.textContent = S.live ? "Ao vivo" : (st==="CHANNEL_ERROR"||st==="TIMED_OUT") ? "Sem conexão em tempo real" : "Conectando…"; });
 }
 
+/* ---------- calendário: posts de todos os clientes por dia ---------- */
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const STL = {ok:"aprovado", pend:"pendente", warn:"ajuste solicitado"};
+let calOff=[]; try { calOff=JSON.parse(ls.get("painel:cal-fora")||"[]"); } catch {}
+const CAL = { view:(location.hash==="#calendario"||ls.get("painel:visao")==="cal")?"cal":"geral", off:new Set(Array.isArray(calOff)?calOff:[]), month:null };
+function calPostsByDay(){
+  const out={};
+  CLIENTS.forEach((c,ci)=>{ if (CAL.off.has(c.key)) return;
+    postsOf(c).forEach(p=>{ if (!p.dropped) (out[p.date] ||= []).push({c,p,ci}); }); });
+  Object.values(out).forEach(a=>a.sort((x,y)=>(x.p.time||"99").localeCompare(y.p.time||"99")||x.ci-y.ci||x.p.n-y.p.n));
+  return out;
+}
+function calImg(c,p){ return p.thumb ? `../${c.folder}/${p.thumb}` : `../${c.folder}/avatar.png`; }
+function calTip(c,p){ return `${c.name} · ${p.format||"post"}${p.time?` · ${p.time}`:""} · ${p.published?"publicado":STL[p.status]}${p.hidden?" · oculto para o cliente":""}\n${p.title}`; }
+function calCls(p){ return [p.status, p.published?"pub":"", p.hidden?"hid":""].filter(Boolean).join(" "); }
+function renderCal(){
+  const today=iso(new Date());
+  if (!CAL.month){ const n=new Date(); CAL.month=new Date(n.getFullYear(),n.getMonth(),1); }
+  const y=CAL.month.getFullYear(), mo=CAL.month.getMonth(), byDay=calPostsByDay();
+  $("#cal-title").textContent=`${MESES[mo]} de ${y}`;
+  $("#cal-filter").innerHTML=CLIENTS.map(c=>`<button class="cf" type="button" data-k="${esc(c.key)}" aria-pressed="${!CAL.off.has(c.key)}" title="Mostrar ou esconder ${esc(c.name)}"><img src="../${c.folder}/avatar.png" alt="">${esc(c.name)}</button>`).join("")
+    + (CAL.off.size?`<button class="linkbtn" type="button" id="cal-all">Mostrar todos</button>`:"");
+  const first=new Date(y,mo,1), last=new Date(y,mo+1,0);
+  const start=new Date(y,mo,1-((first.getDay()+6)%7)), end=new Date(y,mo,last.getDate()+(6-((last.getDay()+6)%7)));
+  let grid=["seg","ter","qua","qui","sex","sáb","dom"].map(w=>`<div class="cal-wd">${w}</div>`).join(""), list="";
+  const cnt={n:0,ok:0,pend:0,warn:0,pub:0};
+  for (const d=new Date(start); d<=end; d.setDate(d.getDate()+1)){
+    const k=iso(d), ps=byDay[k]||[], inM=d.getMonth()===mo, dow=d.getDay();
+    if (inM) ps.forEach(({p})=>{ cnt.n++; if (p.published) cnt.pub++; else cnt[p.status]++; });
+    const cls=["cal-day", inM?"":"out", (dow===0||dow===6)?"we":"", k===today?"today":"", k<today?"past":""].filter(Boolean).join(" ");
+    grid+=`<div class="${cls}"><div class="dn"><b>${d.getDate()}</b>${ps.length>1?`<small>${ps.length} posts</small>`:""}</div>`
+      + ps.map(({c,p})=>`<a class="ev ${calCls(p)}" href="${centralLink(c,p.id)}" title="${esc(calTip(c,p))}"><img src="${calImg(c,p)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='../${c.folder}/avatar.png'"><span>${esc(c.name)}</span></a>`).join("")
+      + `</div>`;
+    if (inM && ps.length){
+      list+=`<div class="cl-day${k===today?" today":""}">${WD[dow]} ${dm(k)}${k===today?" · hoje":""}</div>`
+        + ps.map(({c,p})=>`<a class="${p.hidden?"hid":""}" href="${centralLink(c,p.id)}"><img src="${calImg(c,p)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='../${c.folder}/avatar.png'"><span class="t">${esc(c.name)}<small>${esc(p.format||"")}${p.time?` · ${p.time}`:""} · ${esc(p.title)}</small></span><span class="st ${p.status}">${p.published?"Publicado":p.status==="ok"?"Aprovado":p.status==="warn"?"Ajuste":"Pendente"}</span></a>`).join("");
+    }
+  }
+  $("#cal-grid").innerHTML=grid;
+  $("#cal-list").innerHTML=list||`<div class="cal-empty">Nenhum post neste mês${CAL.off.size?" para os clientes selecionados":""}.</div>`;
+  $("#cal-count").innerHTML = cnt.n
+    ? `<span class="st pend">${cnt.n} ${cnt.n===1?"post":"posts"}</span>${cnt.pub?`<span class="st ok">${cnt.pub} publicado${cnt.pub>1?"s":""}</span>`:""}${cnt.ok?`<span class="st ok">${cnt.ok} aprovado${cnt.ok>1?"s":""}</span>`:""}${cnt.pend?`<span class="st pend">${cnt.pend} pendente${cnt.pend>1?"s":""}</span>`:""}${cnt.warn?`<span class="st warn">${cnt.warn} com ajuste</span>`:""}`
+    : `<span class="st pend">nenhum post</span>`;
+}
+function setView(v){
+  CAL.view=v; ls.set("painel:visao",v);
+  $("#v-geral").hidden = v!=="geral"; $("#v-cal").hidden = v!=="cal";
+  document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===v));
+  try { history.replaceState(null,"", v==="cal" ? "#calendario" : location.pathname+location.search); } catch {}
+  if (v==="cal" && S.loaded) renderCal();
+}
+const calMove = n => { CAL.month=new Date(CAL.month.getFullYear(), CAL.month.getMonth()+n, 1); renderCal(); };
+$("#views").addEventListener("click",e=>{ const b=e.target.closest("button[data-v]"); if (b) setView(b.dataset.v); });
+$("#cal-prev").onclick=()=>calMove(-1);
+$("#cal-next").onclick=()=>calMove(1);
+$("#cal-today").onclick=()=>{ CAL.month=null; renderCal(); };
+$("#cal-filter").addEventListener("click",e=>{
+  if (e.target.closest("#cal-all")) CAL.off.clear();
+  else { const b=e.target.closest(".cf"); if (!b) return; const k=b.dataset.k; CAL.off.has(k)?CAL.off.delete(k):CAL.off.add(k); }
+  ls.set("painel:cal-fora", JSON.stringify([...CAL.off])); renderCal();
+});
+document.addEventListener("keydown",e=>{
+  if (CAL.view!=="cal" || $("#app").hidden || /input|textarea|select/i.test((e.target.tagName||""))) return;
+  if (e.key==="ArrowLeft") calMove(-1); else if (e.key==="ArrowRight") calMove(1);
+});
+
 /* ---------- login e início ---------- */
 function showGate(title, text, form=true){
   $("#gate").hidden=false; $("#app").hidden=true; $("#bell").hidden=true;
@@ -537,7 +683,7 @@ async function boot(){
   setupNotifButton();
   try { await Promise.all([loadStatic(), loadDB()]); }
   catch { $("#cards").innerHTML=`<div class="loading">Não foi possível carregar os dados agora. Recarregue a página.</div>`; return; }
-  render(); subscribe();
+  setView(CAL.view); S.loaded=true; render(); subscribe();
   setInterval(()=>{ renderFeed(); }, 60000);                       // atualiza os "há X min"
   let day=iso(new Date()); setInterval(()=>{ if (iso(new Date())!==day){ day=iso(new Date()); render(); } }, 300000);  // virada do dia
 }
